@@ -1,0 +1,18 @@
+{
+  "name": "Oaxaca Sonora — Audioguías Culturales",
+  "short_name": "Oaxaca Sonora",
+  "description": "Recorridos culturales con audioguía GPS y modo sin conexión en los Valles Centrales de Oaxaca.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#140D11",
+  "theme_color": "#C81D4E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23C81D4E'/%3E%3Cpath d='M96 144h320v32H128v64h256v128H96v-32h256v-64H96V144z' fill='%23F4A216'/%3E%3Ccircle cx='256' cy='256' r='44' fill='%23192A6B'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
