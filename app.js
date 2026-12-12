@@ -6,7 +6,10 @@ const I18N = {
     heroTitle: "Historias vivas en cada piedra, telar y mercado",
     heroDesc: "Activa el audio automático por GPS o descárgalo para escucharlo sin señal durante tu recorrido.",
     availableTours: "Recorridos Disponibles",
-    backCatalog: "← Volver a recorridos",
+    backFloating: "Recorridos",
+    exploreBtn: "Explorar →",
+    openRouteBtn: "Abrir Ruta →",
+    stopsCountLabel: "paradas",
     interactiveMap: "Mapa & Geovallas GPS",
     gpsStandby: "GPS en espera • Toca una parada o simula tu ubicación",
     autoPlayGps: "Auto-Audio GPS",
@@ -16,9 +19,8 @@ const I18N = {
     unlockedStatus: "✓ Ruta desbloqueada",
     offlineBtn: "Descargar Modo Offline",
     offlineReady: "✓ Guardado para uso Offline",
-    previewFree: "Muestra gratuita",
     listenStop: "Escuchar",
-    lockedStop: "Bloqueado",
+    unlockCtaStop: "Desbloquear",
     durationLabel: "Duración",
     transportLabel: "Transporte",
     courtesyLabel: "Cortesías digitales",
@@ -54,7 +56,10 @@ const I18N = {
     heroTitle: "Living stories in every stone, loom, and market",
     heroDesc: "Enable automatic GPS audio triggers or download the tour for offline listening along the route.",
     availableTours: "Available Tours",
-    backCatalog: "← Back to tours",
+    backFloating: "Tours",
+    exploreBtn: "Explore →",
+    openRouteBtn: "Open Tour →",
+    stopsCountLabel: "stops",
     interactiveMap: "Interactive Map & GPS Geofences",
     gpsStandby: "GPS standby • Tap a stop or simulate your arrival",
     autoPlayGps: "Auto-Audio GPS",
@@ -64,9 +69,8 @@ const I18N = {
     unlockedStatus: "✓ Tour unlocked",
     offlineBtn: "Download Offline Mode",
     offlineReady: "✓ Saved for Offline Use",
-    previewFree: "Free preview",
     listenStop: "Listen",
-    lockedStop: "Locked",
+    unlockCtaStop: "Unlock",
     durationLabel: "Duration",
     transportLabel: "Transportation",
     courtesyLabel: "Digital courtesies",
@@ -118,7 +122,6 @@ const DEFAULT_ROUTES = [
     stops: [
       {
         id: "stop-1",
-        free: true,
         lat: 16.9686,
         lng: -96.4947,
         name_es: "Zona Arqueológica de Lambityeco y sus mascarones de estuco",
@@ -129,7 +132,6 @@ const DEFAULT_ROUTES = [
       },
       {
         id: "stop-2",
-        free: false,
         lat: 16.9542,
         lng: -96.4764,
         name_es: "Desayuno tradicional en Tlacolula",
@@ -140,7 +142,6 @@ const DEFAULT_ROUTES = [
       },
       {
         id: "stop-3",
-        free: false,
         lat: 16.9551,
         lng: -96.4758,
         name_es: "Capilla de los Mártires, joya del barroco oaxaqueño",
@@ -151,7 +152,6 @@ const DEFAULT_ROUTES = [
       },
       {
         id: "stop-4",
-        free: false,
         lat: 16.9261,
         lng: -96.3594,
         name_es: "Zona Arqueológica de Mitla y sus grecas de piedra",
@@ -162,7 +162,6 @@ const DEFAULT_ROUTES = [
       },
       {
         id: "stop-5",
-        free: false,
         lat: 17.0281,
         lng: -96.5206,
         name_es: "Visita a talleres de textiles y arte contemporáneo zapoteca",
@@ -191,8 +190,7 @@ const state = {
   progressTimer: null,
   audioCtx: null,
   oscillator: null,
-  mapInstance: null,
-  mapMarkers: []
+  mapInstance: null
 };
 
 function saveState() {
@@ -212,7 +210,7 @@ function applyTranslations() {
     const key = el.getAttribute("data-i18n");
     el.textContent = t(key);
   });
-  document.getElementById("toggle-lang-btn").textContent = state.lang === "es" ? "EN 🇺🇸" : "ES 🇲🇽";
+  document.getElementById("toggle-lang-btn").textContent = state.lang === "es" ? "EN" : "ES";
 }
 
 function selectLanguage(lang) {
@@ -242,7 +240,7 @@ function renderCatalog() {
         <div class="route-tags">
           <span class="pill">⏱ ${route.duration}</span>
           <span class="pill ${isUnlocked ? "unlocked" : ""}">
-            ${isUnlocked ? t("unlockedStatus") : `${route.stops.length} paradas`}
+            ${isUnlocked ? t("unlockedStatus") : `${route.stops.length} ${t("stopsCountLabel")}`}
           </span>
         </div>
         <div>
@@ -256,7 +254,7 @@ function renderCatalog() {
         <div class="route-footer">
           <span class="price-tag">$${route.price_mxn} MXN</span>
           <button class="btn-primary" data-open-route="${route.id}">
-            ${isUnlocked ? "Abrir Ruta →" : "Explorar →"}
+            ${isUnlocked ? t("openRouteBtn") : t("exploreBtn")}
           </button>
         </div>
       </div>
@@ -269,11 +267,21 @@ function renderCatalog() {
   });
 }
 
+function openUnlockModal(route) {
+  document.getElementById("modal-route-title").textContent =
+    state.lang === "es" ? route.title_es : route.title_en;
+  document.getElementById("modal-price-tag").textContent =
+    `$${route.price_mxn} MXN / $${route.price_usd || 20} USD`;
+  document.getElementById("code-feedback").textContent = "";
+  document.getElementById("unlock-modal").classList.remove("hidden");
+}
+
 function openTour(routeId) {
   state.activeRouteId = routeId;
   const route = state.routes.find((r) => r.id === routeId);
   if (!route) return;
 
+  window.scrollTo({ top: 0, behavior: "smooth" });
   document.getElementById("view-catalog").classList.add("hidden");
   document.getElementById("view-admin").classList.add("hidden");
   document.getElementById("view-tour").classList.remove("hidden");
@@ -288,7 +296,7 @@ function openTour(routeId) {
   document.getElementById("tour-header-card").innerHTML = `
     <span class="hero-kicker">${sub}</span>
     <h2>${title}</h2>
-    <p style="margin-top:8px; color: var(--texto-muted);">${desc}</p>
+    <p style="margin-top:8px; color: var(--texto-sepia);">${desc}</p>
     <div class="tour-meta-grid">
       <div class="meta-box"><strong>⏱ ${t("durationLabel")}</strong>${route.duration}</div>
       <div class="meta-box"><strong>🚐 ${t("transportLabel")}</strong>${transport || "Oaxaca Centro"}</div>
@@ -310,7 +318,7 @@ function renderAccessPanel(route) {
   panel.innerHTML = `
     <div>
       <strong>${isUnlocked ? t("unlockedStatus") : `$${route.price_mxn} MXN / $${route.price_usd || 20} USD`}</strong>
-      <p style="font-size:0.82rem; opacity:0.85;">
+      <p style="font-size:0.82rem; opacity:0.88;">
         ${isUnlocked ? "GPS + Audio + Descarga Offline disponibles" : t("unlockDesc")}
       </p>
     </div>
@@ -328,16 +336,14 @@ function renderAccessPanel(route) {
 
   const unlockBtn = document.getElementById("open-unlock-modal");
   if (unlockBtn) {
-    unlockBtn.addEventListener("click", () => {
-      document.getElementById("modal-route-title").textContent =
-        state.lang === "es" ? route.title_es : route.title_en;
-      document.getElementById("modal-price-tag").textContent =
-        `$${route.price_mxn} MXN / $${route.price_usd || 20} USD`;
-      document.getElementById("unlock-modal").classList.remove("hidden");
-    });
+    unlockBtn.addEventListener("click", () => openUnlockModal(route));
   }
 
   document.getElementById("download-offline-btn").addEventListener("click", () => {
+    if (!isUnlocked) {
+      openUnlockModal(route);
+      return;
+    }
     if (!state.offlineSaved.includes(route.id)) {
       state.offlineSaved.push(route.id);
       saveState();
@@ -352,7 +358,6 @@ function renderStopsList(route) {
   list.innerHTML = "";
 
   route.stops.forEach((stop, idx) => {
-    const canPlay = isUnlocked || stop.free;
     const name = state.lang === "es" ? stop.name_es : stop.name_en;
     const desc = state.lang === "es" ? stop.desc_es : stop.desc_en;
 
@@ -361,11 +366,11 @@ function renderStopsList(route) {
     item.innerHTML = `
       <div class="stop-number">${idx + 1}</div>
       <div class="stop-main">
-        <h4>${name} ${stop.free && !isUnlocked ? `<small style="color:var(--maguey)">(${t("previewFree")})</small>` : ""}</h4>
+        <h4>${name}</h4>
         <p>${desc}</p>
       </div>
-      <button class="stop-play-btn ${canPlay ? "" : "locked"}" data-play-stop="${idx}">
-        ${canPlay ? `▶ ${t("listenStop")}` : `🔒 ${t("lockedStop")}`}
+      <button class="stop-play-btn ${isUnlocked ? "" : "cta-unlock"}" data-play-stop="${idx}">
+        ${isUnlocked ? `▶ ${t("listenStop")}` : `🔓 ${t("unlockCtaStop")}`}
       </button>
     `;
     list.appendChild(item);
@@ -406,8 +411,8 @@ function initTourMap(route) {
   route.stops.forEach((stop, idx) => {
     coords.push([stop.lat, stop.lng]);
     L.circle([stop.lat, stop.lng], {
-      color: "#C81D4E",
-      fillColor: "#F4A216",
+      color: "#B84A27",
+      fillColor: "#C99738",
       fillOpacity: 0.25,
       radius: 450
     }).addTo(state.mapInstance);
@@ -418,7 +423,7 @@ function initTourMap(route) {
   });
 
   if (coords.length > 1) {
-    L.polyline(coords, { color: "#192A6B", weight: 4, dashArray: "6, 8" }).addTo(state.mapInstance);
+    L.polyline(coords, { color: "#4A6B53", weight: 4, dashArray: "6, 8" }).addTo(state.mapInstance);
     state.mapInstance.fitBounds(coords, { padding: [25, 25] });
   }
 }
@@ -447,10 +452,8 @@ function triggerStopAudio(stopIdx, fromGps) {
   const stop = route.stops[stopIdx];
   const isUnlocked = state.unlocked.includes(route.id);
 
-  if (!isUnlocked && !stop.free) {
-    document.getElementById("modal-route-title").textContent =
-      state.lang === "es" ? route.title_es : route.title_en;
-    document.getElementById("unlock-modal").classList.remove("hidden");
+  if (!isUnlocked) {
+    openUnlockModal(route);
     return;
   }
 
@@ -458,6 +461,7 @@ function triggerStopAudio(stopIdx, fromGps) {
   state.isPlaying = true;
   state.progress = 0;
 
+  document.body.classList.add("dock-open");
   document.getElementById("audio-dock").classList.remove("hidden");
   document.getElementById("dock-stop-title").textContent =
     `${stopIdx + 1}. ${state.lang === "es" ? stop.name_es : stop.name_en}`;
@@ -500,9 +504,7 @@ function playAmbientTone(freq) {
     gain.connect(state.audioCtx.destination);
     osc.start();
     state.oscillator = osc;
-  } catch (e) {
-    // Silencio seguro si el navegador bloquea Web Audio
-  }
+  } catch (e) {}
 }
 
 function stopOscillator() {
@@ -567,7 +569,7 @@ function renderAdminData() {
       <div class="admin-route-row">
         <div>
           <strong>${r.title_es} / ${r.title_en}</strong>
-          <div style="font-size:0.8rem; color:var(--texto-muted);">${r.stops.length} paradas • $${r.price_mxn} MXN</div>
+          <div style="font-size:0.8rem; color:var(--texto-sepia);">${r.stops.length} paradas • $${r.price_mxn} MXN</div>
         </div>
         <button class="btn-secondary" data-delete-route="${r.id}">Eliminar</button>
       </div>`
@@ -613,6 +615,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("back-to-catalog").addEventListener("click", () => {
     document.getElementById("view-tour").classList.add("hidden");
     document.getElementById("view-catalog").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     renderCatalog();
   });
 
@@ -655,11 +658,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const match = state.codes.find((c) => c.code === val);
 
     if (match) {
-      feedback.style.color = "var(--maguey)";
+      feedback.style.color = "var(--cantera-verde)";
       feedback.textContent = t("validCode");
       setTimeout(unlockCurrentRoute, 650);
     } else {
-      feedback.style.color = "var(--cochinilla)";
+      feedback.style.color = "var(--terracota)";
       feedback.textContent = t("invalidCode");
     }
   });
@@ -693,7 +696,6 @@ document.addEventListener("DOMContentLoaded", () => {
       stops: [
         {
           id: "s-1",
-          free: true,
           lat: 17.0654,
           lng: -96.7236,
           name_es: "Punto de encuentro inicial",
