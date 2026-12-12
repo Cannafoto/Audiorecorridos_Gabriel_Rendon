@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#C81D4E">
+  <meta name="theme-color" content="#181512">
   <title>Oaxaca Sonora | Audioguías Culturales</title>
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,9 +20,9 @@
     <div class="lang-card">
       <div class="brand-emblem">
         <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
-          <rect x="4" y="4" width="72" height="72" rx="18" fill="#C81D4E" stroke="#F4A216" stroke-width="3"/>
-          <path d="M18 24h44v6H24v10h38v16H18v-6h38V46H18V24z" fill="#F4A216"/>
-          <circle cx="40" cy="40" r="7" fill="#192A6B"/>
+          <rect x="4" y="4" width="72" height="72" rx="18" fill="#26211D" stroke="#C99738" stroke-width="3"/>
+          <path d="M18 24h44v6H24v10h38v16H18v-6h38V46H18V24z" fill="#C99738"/>
+          <circle cx="40" cy="40" r="7" fill="#B84A27"/>
         </svg>
       </div>
       <p class="eyebrow-tag">VALLES CENTRALES • OAXACA</p>
@@ -96,8 +96,6 @@
 
     <!-- VISTA DETALLE Y REPRODUCTOR DE RUTA -->
     <main id="view-tour" class="container view-section hidden">
-      <button id="back-to-catalog" class="back-link" data-i18n="backCatalog">← Volver a recorridos</button>
-
       <div id="tour-header-card" class="tour-hero-card"></div>
 
       <!-- BARRA DE ACCESO / DESBLOQUEO O CONTROLES OFFLINE -->
@@ -131,6 +129,12 @@
         <h3 data-i18n="stopsHeading">Paradas del Recorrido</h3>
         <div id="stops-list" class="stops-list"></div>
       </section>
+
+      <!-- BOTÓN FLOTANTE DE REGRESO SIEMPRE VISIBLE -->
+      <button id="back-to-catalog" class="floating-back-btn" aria-label="Volver a recorridos">
+        <span class="back-arrow">←</span>
+        <span data-i18n="backFloating">Recorridos</span>
+      </button>
     </main>
 
     <!-- VISTA PANEL ADMINISTRADOR -->
