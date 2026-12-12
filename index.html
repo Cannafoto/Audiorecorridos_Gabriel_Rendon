@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#C81D4E">
+  <title>Oaxaca Sonora | Audioguías Culturales</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- PANTALLA 1: SELECTOR DE IDIOMA INICIAL -->
+  <section id="language-gate" class="lang-gate">
+    <div class="greca-border top"></div>
+    <div class="lang-card">
+      <div class="brand-emblem">
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <rect x="4" y="4" width="72" height="72" rx="18" fill="#C81D4E" stroke="#F4A216" stroke-width="3"/>
+          <path d="M18 24h44v6H24v10h38v16H18v-6h38V46H18V24z" fill="#F4A216"/>
+          <circle cx="40" cy="40" r="7" fill="#192A6B"/>
+        </svg>
+      </div>
+      <p class="eyebrow-tag">VALLES CENTRALES • OAXACA</p>
+      <h1 class="brand-title">Oaxaca Sonora</h1>
+      <p class="lang-subtitle">
+        Elige tu idioma para comenzar la experiencia<br>
+        <span>Choose your language to begin the experience</span>
+      </p>
+
+      <div class="lang-buttons">
+        <button class="btn-lang" data-select-lang="es">
+          <span class="lang-badge">ES</span>
+          <div class="lang-text">
+            <strong>Español</strong>
+            <small>Audioguías, mapas y cultura viva</small>
+          </div>
+          <span class="arrow">→</span>
+        </button>
+
+        <button class="btn-lang" data-select-lang="en">
+          <span class="lang-badge alt">EN</span>
+          <div class="lang-text">
+            <strong>English</strong>
+            <small>Audio tours, GPS maps &amp; living heritage</small>
+          </div>
+          <span class="arrow">→</span>
+        </button>
+      </div>
+
+      <div class="offline-pill-note">
+        <span>●</span> GPS Automático &bull; Modo Sin Conexión / Offline Ready
+      </div>
+    </div>
+    <div class="greca-border bottom"></div>
+  </section>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-shell" class="app-shell hidden">
+    <div class="greca-strip"></div>
+
+    <header class="app-header">
+      <div class="header-left" id="nav-home">
+        <div class="mini-logo">OS</div>
+        <div>
+          <span class="header-brand">Oaxaca Sonora</span>
+          <small class="header-sub" data-i18n="headerSub">Audioguías Culturales</small>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="toggle-lang-btn" class="chip-btn" title="Cambiar idioma">ES / EN</button>
+        <button id="open-admin-btn" class="chip-btn admin-chip" data-i18n="adminBtn">Admin</button>
+      </div>
+    </header>
+
+    <!-- VISTA CATÁLOGO DE RUTAS -->
+    <main id="view-catalog" class="container view-section">
+      <div class="hero-banner">
+        <span class="hero-kicker" data-i18n="heroKicker">EXPLORA A TU PROPIO RITMO</span>
+        <h2 data-i18n="heroTitle">Historias vivas en cada piedra, telar y mercado</h2>
+        <p data-i18n="heroDesc">Activa el audio automático por GPS o descárgalo para escucharlo sin señal durante tu recorrido.</p>
+      </div>
+
+      <div class="section-heading">
+        <h3 data-i18n="availableTours">Recorridos Disponibles</h3>
+        <span class="count-badge" id="routes-count">1</span>
+      </div>
+
+      <div id="routes-grid" class="routes-grid"></div>
+    </main>
+
+    <!-- VISTA DETALLE Y REPRODUCTOR DE RUTA -->
+    <main id="view-tour" class="container view-section hidden">
+      <button id="back-to-catalog" class="back-link" data-i18n="backCatalog">← Volver a recorridos</button>
+
+      <div id="tour-header-card" class="tour-hero-card"></div>
+
+      <!-- BARRA DE ACCESO / DESBLOQUEO O CONTROLES OFFLINE -->
+      <div id="access-panel" class="access-card"></div>
+
+      <!-- SIMULADOR GPS Y MAPA INTERACTIVO -->
+      <section class="map-section">
+        <div class="map-toolbar">
+          <div>
+            <h3 data-i18n="interactiveMap">Mapa &amp; Geovallas GPS</h3>
+            <small id="gps-status-text" data-i18n="gpsStandby">GPS en espera • Toca una parada o simula tu ubicación</small>
+          </div>
+          <label class="switch-label">
+            <input type="checkbox" id="auto-gps-toggle" checked>
+            <span class="switch-slider"></span>
+            <span class="switch-text" data-i18n="autoPlayGps">Auto-Audio GPS</span>
+          </label>
+        </div>
+
+        <div id="tour-map" class="map-canvas"></div>
+
+        <!-- BARRA SIMULADORA PARA DEMOSTRACIÓN AL CLIENTE -->
+        <div class="simulator-bar">
+          <span class="sim-label" data-i18n="simLabel">Simulador de llegada GPS (Demo):</span>
+          <div id="sim-buttons" class="sim-buttons"></div>
+        </div>
+      </section>
+
+      <!-- LISTA DE PARADAS -->
+      <section class="stops-section">
+        <h3 data-i18n="stopsHeading">Paradas del Recorrido</h3>
+        <div id="stops-list" class="stops-list"></div>
+      </section>
+    </main>
+
+    <!-- VISTA PANEL ADMINISTRADOR -->
+    <main id="view-admin" class="container view-section hidden">
+      <div class="admin-header-bar">
+        <div>
+          <span class="hero-kicker">GESTIÓN DE CONTENIDO</span>
+          <h2 data-i18n="adminTitle">Panel de Administrador</h2>
+        </div>
+        <button id="close-admin-btn" class="btn-secondary" data-i18n="exitAdmin">Salir del Panel</button>
+      </div>
+
+      <div class="admin-grid">
+        <!-- CREAR NUEVA RUTA -->
+        <div class="admin-card">
+          <h3 data-i18n="addRouteTitle">+ Nueva Ruta Turística</h3>
+          <form id="admin-route-form" class="admin-form">
+            <div class="form-row">
+              <label>Título (Español)
+                <input type="text" name="title_es" required placeholder="Ej. Ruta del Mezcal y Barro Negro">
+              </label>
+              <label>Title (English)
+                <input type="text" name="title_en" required placeholder="Ex. Mezcal & Black Clay Route">
+              </label>
+            </div>
+            <div class="form-row">
+              <label>Subtítulo / Paradas clave (ES)
+                <input type="text" name="subtitle_es" required placeholder="San Bartolo Coyotepec - Santiago Matatlán">
+              </label>
+              <label>Subtitle / Key stops (EN)
+                <input type="text" name="subtitle_en" required placeholder="San Bartolo Coyotepec - Santiago Matatlán">
+              </label>
+            </div>
+            <div class="form-row">
+              <label>Duración
+                <input type="text" name="duration" required placeholder="5 horas / 5 hours">
+              </label>
+              <label>Precio MXN (por persona)
+                <input type="number" name="price_mxn" required value="450">
+              </label>
+            </div>
+            <label>Descripción (Español)
+              <textarea name="desc_es" rows="2" required></textarea>
+            </label>
+            <label>Description (English)
+              <textarea name="desc_en" rows="2" required></textarea>
+            </label>
+            <button type="submit" class="btn-primary" data-i18n="saveRouteBtn">Publicar Ruta en Catálogo</button>
+          </form>
+        </div>
+
+        <!-- GENERADOR DE CÓDIGOS PARA GUÍAS -->
+        <div class="admin-card">
+          <h3 data-i18n="codesTitle">Códigos de Desbloqueo (WhatsApp)</h3>
+          <p class="muted-text" data-i18n="codesDesc">Genera códigos únicos para enviar a turistas que reservaron directo con el guía.</p>
+          <div class="code-generator-box">
+            <select id="admin-code-route"></select>
+            <button id="generate-code-btn" class="btn-gold" data-i18n="genCodeBtn">Generar Código</button>
+          </div>
+          <div id="generated-codes-list" class="codes-list"></div>
+        </div>
+      </div>
+
+      <!-- LISTADO DE RUTAS ACTIVAS EN ADMIN -->
+      <div class="admin-card mt-20">
+        <h3 data-i18n="manageRoutesTitle">Rutas Activas</h3>
+        <div id="admin-routes-table" class="admin-routes-list"></div>
+      </div>
+    </main>
+
+    <!-- REPRODUCTOR DE AUDIO FLOTANTE -->
+    <div id="audio-dock" class="audio-dock hidden">
+      <div class="dock-greca"></div>
+      <div class="dock-content">
+        <div class="dock-info">
+          <span class="dock-badge" id="dock-trigger-badge">GPS</span>
+          <div>
+            <strong id="dock-stop-title">Parada 1</strong>
+            <small id="dock-stop-sub">Oaxaca Sonora</small>
+          </div>
+        </div>
+
+        <div class="dock-controls">
+          <button id="dock-prev" class="icon-btn" aria-label="Anterior">⏮</button>
+          <button id="dock-play-pause" class="play-circle" aria-label="Reproducir o pausar">▶</button>
+          <button id="dock-next" class="icon-btn" aria-label="Siguiente">⏭</button>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <input type="range" id="dock-progress" min="0" max="100" value="0">
+        <div class="time-row">
+          <span id="dock-current-time">00:00</span>
+          <span id="dock-duration">01:30</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE PAGO / CÓDIGO DE ACCESO -->
+    <div id="unlock-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <button id="close-modal-btn" class="modal-close">✕</button>
+        <span class="hero-kicker" data-i18n="unlockKicker">ACCESO COMPLETO POR PERSONA</span>
+        <h3 id="modal-route-title">Raíces Zapotecas</h3>
+        <p class="muted-text" data-i18n="unlockDesc">Desbloquea todas las audioguías, el mapa GPS automático, el podcast y el PDF histórico.</p>
+
+        <div class="unlock-tabs">
+          <button class="tab-btn active" data-tab="code" data-i18n="tabCode">Tengo un código</button>
+          <button class="tab-btn" data-tab="pay" data-i18n="tabPay">Pagar en línea</button>
+        </div>
+
+        <!-- TAB CÓDIGO DE GUÍA -->
+        <div id="tab-code" class="tab-panel">
+          <label class="input-label" data-i18n="enterCodeLabel">Ingresa el código enviado por tu guía vía WhatsApp:</label>
+          <div class="code-input-row">
+            <input type="text" id="access-code-input" placeholder="Ej. OAXACA2026" maxlength="16">
+            <button id="redeem-code-btn" class="btn-primary" data-i18n="redeemBtn">Activar</button>
+          </div>
+          <small class="hint-text" data-i18n="demoCodeHint">Código de demostración: <strong>OAXACA2026</strong></small>
+          <p id="code-feedback" class="feedback-msg"></p>
+        </div>
+
+        <!-- TAB PASARELAS DE PAGO -->
+        <div id="tab-pay" class="tab-panel hidden">
+          <div class="price-display">
+            <span data-i18n="oneTimePay">Pago único por persona:</span>
+            <strong id="modal-price-tag">$350 MXN / $20 USD</strong>
+          </div>
+          <div class="payment-buttons">
+            <button class="btn-mp" data-sim-pay="Mercado Pago">
+              <span>Mercado Pago</span>
+              <small data-i18n="mpSub">Tarjetas, SPEI y efectivo</small>
+            </button>
+            <button class="btn-pp" data-sim-pay="PayPal">
+              <span>PayPal</span>
+              <small data-i18n="ppSub">Pago internacional seguro</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <div class="greca-strip"></div>
+      <p>Oaxaca Sonora &copy; 2026 &bull; <span data-i18n="footerRights">Experiencia Cultural Interactiva</span></p>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
