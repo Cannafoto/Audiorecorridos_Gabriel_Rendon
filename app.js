@@ -38,6 +38,62 @@ const CORRELATIONS = {
   rodriguez: { label: "Francisco Rodríguez Cortés", offset: 1 }
 };
 
+function toJulianDay(year, monthIndex, day) {
+  const m = monthIndex + 1;
+  const a = Math.floor((14 - m) / 12);
+  const y = year + 4800 - a;
+  const mo = m + 12 * a - 3;
+
+  // Antes del 15 de octubre de 1582 se usa calendario juliano;
+  // a partir del 15 de octubre de 1582 se usa calendario gregoriano.
+  const isGregorian =
+    year > 1582 ||
+    (year === 1582 && (m > 10 || (m === 10 && day >= 15)));
+
+  if (isGregorian) {
+    return (
+      day +
+      Math.floor((153 * mo + 2) / 5) +
+      365 * y +
+      Math.floor(y / 4) -
+      Math.floor(y / 100) +
+      Math.floor(y / 400) -
+      32045
+    );
+  }
+
+  return (
+    day +
+    Math.floor((153 * mo + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    32083
+  );
+}
+
+function calculateTonalName(day, monthIndex, year, corrKey) {
+  const jdn = toJulianDay(year, monthIndex, day);
+
+  // Fecha ancla estándar de Alfonso Caso:
+  // 13 de agosto de 1521 (calendario juliano) = 1 Coatl (numeral 1, índice 4)
+  // JDN real de 13/08/1521 juliano = 2276829
+  const baseJdn = 2276829;
+  const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset;
+  const diff = (jdn - baseJdn) + offset;
+
+  const numeral = (((diff % 13) + 13) % 13) + 1;
+  const signIdx = (((4 + diff) % 20) + 20) % 20;
+  const sign = TONAL_SIGNS[signIdx];
+  const trecenaSignIdx = (((signIdx - (numeral - 1)) % 20) + 20) % 20;
+
+  return {
+    numeral,
+    sign,
+    trecenaSign: TONAL_SIGNS[trecenaSignIdx],
+    corrLabel: (CORRELATIONS[corrKey] || CORRELATIONS.caso).label
+  };
+}
+
 const I18N = {
   es: {
     headerSub: "by Gabo Rendón",
@@ -271,28 +327,6 @@ function showView(viewId) {
 function toggleDrawer(open) {
   document.getElementById("nav-drawer").classList.toggle("hidden", !open);
   document.getElementById("menu-backdrop").classList.toggle("hidden", !open);
-}
-
-function toJulianDay(year, monthIndex, day) {
-  const m = monthIndex + 1;
-  const a = Math.floor((14 - m) / 12);
-  const y = year + 4800 - a;
-  const mo = m + 12 * a - 3;
-  return day + Math.floor((153 * mo + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-}
-
-function calculateTonalName(day, monthIndex, year, corrKey) {
-  const jdn = toJulianDay(year, monthIndex, day);
-  const baseJdn = 2276818;
-  const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset;
-  const diff = (jdn - baseJdn) + offset;
-
-  const numeral = ((diff % 13) + 13) % 13 + 1;
-  const signIdx = (((4 + diff) % 20) + 20) % 20;
-  const sign = TONAL_SIGNS[signIdx];
-  const trecenaSignIdx = (((signIdx - (numeral - 1)) % 20) + 20) % 20;
-
-  return { numeral, sign, trecenaSign: TONAL_SIGNS[trecenaSignIdx], corrLabel: (CORRELATIONS[corrKey] || CORRELATIONS.caso).label };
 }
 
 function selectLanguage(lang) {
