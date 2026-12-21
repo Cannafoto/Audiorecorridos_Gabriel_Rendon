@@ -172,12 +172,6 @@ function toJulianDay(year, monthIndex, day) {
 function calculateTonalName(day, monthIndex, year, corrKey) {
   const jdn = toJulianDay(year, monthIndex, day);
 
-  // Ancla exacta verificada en azteccalendar.com (Correlación Alfonso Caso):
-  // 7 de junio de 1993 (mesIndex = 5 porque enero es 0)
-  // Tonalli (Día): 4 Calli (numeral 4 -> índice 3, signo Calli -> índice 2)
-  // Trecena: 1 Xochitl (se calcula automáticamente desde 4 Calli)
-  // Yoaltecuhtli: Tlazolteotl (índice 6 en YOALTECUHTLI_LORDS)
-  // Xiuhpohualli: 20 Ochpaniztli (veintena índice 10, día 20 -> 10*20 + 19 = 219)
   const baseJdn = toJulianDay(1993, 5, 7);
   const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset;
   const diff = (jdn - baseJdn) + offset;
