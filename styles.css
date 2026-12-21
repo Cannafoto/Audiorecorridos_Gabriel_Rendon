@@ -640,6 +640,42 @@ body.dock-open .floating-back-btn { bottom: 108px; }
   gap: 10px;
 }
 
+.tonal-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.tonal-sign-img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: var(--pergamino);
+  padding: 8px;
+  border: 2px solid var(--rosa-suave);
+}
+
+.tonal-glyph-box {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  border: 2px solid var(--pergamino);
+  background: rgba(245, 235, 212, 0.12);
+  display: grid;
+  place-items: center;
+  font-family: 'Fraunces', serif;
+  color: var(--pergamino);
+}
+
+.tonal-cta-btn {
+  background: var(--pergamino);
+  color: var(--bugambilia-deep);
+  padding: 12px 24px;
+  font-size: 0.95rem;
+}
+
 /* REPRODUCTOR FLOTANTE */
 .audio-dock {
   position: fixed;
@@ -699,3 +735,4 @@ body.dock-open .floating-back-btn { bottom: 108px; }
 @media (max-width: 520px) {
   .form-row.three-cols { grid-template-columns: 1fr; }
 }
+
