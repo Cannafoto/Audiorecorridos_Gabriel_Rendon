@@ -191,10 +191,12 @@
       <div class="calendar-card">
         <form id="tonal-form" class="cal-form">
           <div class="form-row three-cols">
-            <label data-i18n="calDayLabel">Día
+            <label>
+              <span data-i18n="calDayLabel">Día</span>
               <input type="number" id="cal-day" min="1" max="31" required>
             </label>
-            <label data-i18n="calMonthLabel">Mes
+            <label>
+              <span data-i18n="calMonthLabel">Mes</span>
               <select id="cal-month">
                 <option value="0">Enero / Jan</option>
                 <option value="1">Febrero / Feb</option>
@@ -210,12 +212,14 @@
                 <option value="11">Diciembre / Dec</option>
               </select>
             </label>
-            <label data-i18n="calYearLabel">Año
+            <label>
+              <span data-i18n="calYearLabel">Año</span>
               <input type="number" id="cal-year" min="1500" max="2100" required>
             </label>
           </div>
 
-          <label data-i18n="calCorrLabel">Correlación calendárica
+          <label>
+            <span data-i18n="calCorrLabel">Correlación calendárica</span>
             <select id="cal-correlation">
               <option value="caso">Alfonso Caso (Estándar)</option>
               <option value="nicholson">Alfonso Caso / Nicholson (Alineación veintena)</option>
