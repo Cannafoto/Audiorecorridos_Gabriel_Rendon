@@ -260,7 +260,7 @@ body.dock-open {
 }
 
 .hero-card {
-  background: linear-gradient(135deg, var(--cochinilla) 0%, #3E0720 100%);
+  background:  var(--cochinilla);
   color: var(--pergamino);
   border-radius: 22px;
   padding: 28px 24px;
@@ -327,7 +327,7 @@ body.dock-open {
 }
 
 .route-cover {
-  background: linear-gradient(125deg, var(--anil) 0%, var(--cochinilla) 100%);
+  background: var(--cochinilla); /* Color sólido editorial en lugar de degradado */
   color: #fff;
   padding: 18px 20px;
   display: flex;
