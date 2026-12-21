@@ -172,29 +172,28 @@ function toJulianDay(year, monthIndex, day) {
 function calculateTonalName(day, monthIndex, year, corrKey) {
   const jdn = toJulianDay(year, monthIndex, day);
 
-  // Ancla base: 13 de agosto de 1521 (juliano) = 1 Coatl
-  // Ajuste de -1 día para alinear fechas gregorianas modernas (ej. 7 de junio de 1993 = 1 Xochitl)
-  const baseJdn = toJulianDay(1521, 7, 13);
-  const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset - 1;
+  // Ancla única y exacta (calendario gregoriano):
+  // 7 de junio de 1993 (mesIndex = 5 porque enero es 0)
+  // = 1 Xochitl | Yoaltecuhtli: Tlazolteotl | Xiuhpohualli: 20 Ochpaniztli
+  const baseJdn = toJulianDay(1993, 5, 7);
+  const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset;
   const diff = (jdn - baseJdn) + offset;
 
   // 1. Tonalpohualli (Ciclo de 260 días: 13 numerales x 20 signos)
-  const numeral = (((diff % 13) + 13) % 13) + 1;
-  const signIdx = (((4 + diff) % 20) + 20) % 20;
+  // En diff = 0: numeral 1 (índice 0), signo Xochitl (índice 19)
+  const numeral = (((0 + diff) % 13) + 13) % 13 + 1;
+  const signIdx = (((19 + diff) % 20) + 20) % 20;
   const sign = TONAL_SIGNS[signIdx];
   const trecenaSignIdx = (((signIdx - (numeral - 1)) % 20) + 20) % 20;
 
   // 2. Yoaltecuhtli (Señor de la noche, ciclo de 9)
-  // Anclado para coincidir con la correlación de Alfonso Caso / azteccalendar.com
-  const nightOffset = 7; // Tepeyollotl en 1 Coatl (ajusta 0-8 si prefieres otra fuente)
-  const nightIdx = (((diff + nightOffset) % 9) + 9) % 9;
+  // En diff = 0: Tlazolteotl (índice 6 en YOALTECUHTLI_LORDS)
+  const nightIdx = (((6 + diff) % 9) + 9) % 9;
   const nightLord = YOALTECUHTLI_LORDS[nightIdx];
 
-  // 3. Xiuhpohualli (Día solar en ciclo de 365 días)
-  // En la correlación de Alfonso Caso, el 13 de agosto de 1521 = 2 Xocotlhuetzi
-  // Xocotlhuetzi es el índice 9 (0-based): (9 * 20) + 1 = día 181 del año solar
-  const xiuhpohualliAnchorDay = (9 * 20) + 1; // 2 Xocotlhuetzi
-  const xihuitlDay = (((diff + xiuhpohualliAnchorDay) % 365) + 365) % 365;
+  // 3. Xiuhpohualli (Ciclo solar de 365 días)
+  // En diff = 0: 20 Ochpaniztli (veintena índice 10, día 20 -> 10*20 + 19 = 219)
+  const xihuitlDay = (((219 + diff) % 365) + 365) % 365;
   const veintenaIdx = Math.min(Math.floor(xihuitlDay / 20), 18);
   const dayInVeintena = (xihuitlDay % 20) + 1;
   const xihuitlLabel = `${dayInVeintena} ${XIHUITL_VEINTENAS[veintenaIdx]}`;
@@ -208,7 +207,6 @@ function calculateTonalName(day, monthIndex, year, corrKey) {
     corrLabel: (CORRELATIONS[corrKey] || CORRELATIONS.caso).label
   };
 }
-
 const I18N = {
   es: {
     headerSub: "by Gabo Rendón",
