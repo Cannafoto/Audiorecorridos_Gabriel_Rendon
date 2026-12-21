@@ -1,17 +1,17 @@
 {
-  "name": "Hosts around Oaxaca — Audioguías",
+  "name": "Hosts around Oaxaca",
   "short_name": "Hosts Oaxaca",
-  "description": "Recorridos culturales con audioguía GPS y modo sin conexión en Oaxaca.",
-  "start_url": "/",
+  "description": "Recorridos culturales guiados por audio con GPS y calendario mesoamericano en Oaxaca.",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F5EBD4",
+  "background_color": "#F5EFE6",
   "theme_color": "#7A1344",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%237A1344'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%23F5EBD4' stroke-width='18'/%3E%3Cpath d='M256 120l26 110 110 26-110 26-26 110-26-110-110-26 110-26z' fill='%23F5EBD4'/%3E%3C/svg%3E",
+      "src": "img/host-around-oaxaca-violeta.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
