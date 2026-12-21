@@ -231,11 +231,19 @@
         </form>
 
         <div id="tonal-result" class="tonal-result hidden">
-          <div class="tonal-symbol" id="tonal-symbol">☀️</div>
+          <div class="tonal-visual">
+            <img id="tonal-img" class="tonal-sign-img hidden" alt="">
+            <div id="tonal-svg-fallback" class="tonal-glyph-box"></div>
+          </div>
           <span class="hero-kicker" id="tonal-corr-label">ALFONSO CASO</span>
-          <h3 id="tonal-name">1 Cipactli</h3>
-          <p id="tonal-meaning" class="tonal-meaning">Lagarto — Inicio, fuerza primordial y origen.</p>
+          <h3 id="tonal-name">1 Acatl (Caña)</h3>
+          <p id="tonal-meaning" class="tonal-meaning">Rectitud, justicia y crecimiento firme.</p>
           <div class="tonal-meta" id="tonal-trecena">Trecena: 1 Cipactli</div>
+
+          <div class="tonal-actions">
+            <button type="button" id="tonal-view-tours-btn" class="btn-primary tonal-cta-btn" data-i18n="viewToursCta">Ver recorridos</button>
+          </div>
+        </div>
 
           <div class="tonal-actions">
             <button id="download-tonal-ics" class="btn-secondary">📅 <span data-i18n="addAppleCal">Añadir a Apple Calendar (.ics)</span></button>
