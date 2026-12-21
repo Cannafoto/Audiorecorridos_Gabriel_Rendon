@@ -4,32 +4,52 @@ const APP_CONFIG = {
   ownerEmail: "hosts.around.oaxaca@gmail.com",
   whatsappNumber: "529511277155",
   spotifyPodcastUrl: "https://open.spotify.com/show/7BpJ1itoPi8gdVQYtOlhi8?si=44dc611022aa4981",
-  spotifyPlaylistUrl: "https://open.spotify.com/playlist/6b6Wprdm0Jtfig7j030E6X?si=de15e65f600f4e2a" // Pega aquí el link de la playlist "Ritmos tradicionales y modernos de Oaxaca"
+  spotifyPlaylistUrl: "https://open.spotify.com/playlist/6b6Wprdm0Jtfig7j030E6X?si=de15e65f600f4e2a"
 };
 
 const WHATSAPP_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.9 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>`;
 
 const TONAL_SIGNS = [
-  { slug: "cipactli", nahuatl: "Cipactli", es: "Lagarto", en: "Crocodile", desc_es: "Inicio, fuerza primordial y fertilidad.", desc_en: "Beginning, primordial force, and fertility." },
-  { slug: "ehecatl", nahuatl: "Ehecatl", es: "Viento", en: "Wind", desc_es: "Aliento vital, cambio y sabiduría.", desc_en: "Vital breath, change, and wisdom." },
-  { slug: "calli", nahuatl: "Calli", es: "Casa", en: "House", desc_es: "Refugio, descanso y memoria ancestral.", desc_en: "Shelter, rest, and ancestral memory." },
-  { slug: "cuetzpalin", nahuatl: "Cuetzpalin", es: "Lagartija", en: "Lizard", desc_es: "Vitalidad, agilidad y abundancia.", desc_en: "Vitality, agility, and abundance." },
-  { slug: "coatl", nahuatl: "Coatl", es: "Serpiente", en: "Serpent", desc_es: "Energía terrestre, movimiento y renovación.", desc_en: "Earthly energy, movement, and renewal." },
-  { slug: "miquiztli", nahuatl: "Miquiztli", es: "Muerte", en: "Death", desc_es: "Transformación profunda y guía espiritual.", desc_en: "Deep transformation and spiritual guidance." },
-  { slug: "mazatl", nahuatl: "Mazatl", es: "Venado", en: "Deer", desc_es: "Sensibilidad, intuición y camino libre.", desc_en: "Sensitivity, intuition, and open path." },
-  { slug: "tochtli", nahuatl: "Tochtli", es: "Conejo", en: "Rabbit", desc_es: "Cosecha, alegría y fertilidad lunar.", desc_en: "Harvest, joy, and lunar fertility." },
-  { slug: "atl", nahuatl: "Atl", es: "Agua", en: "Water", desc_es: "Emoción, purificación y fluidez.", desc_en: "Emotion, purification, and fluidity." },
-  { slug: "itzcuintli", nahuatl: "Itzcuintli", es: "Perro", en: "Dog", desc_es: "Lealtad, protección y compañía.", desc_en: "Loyalty, protection, and companionship." },
-  { slug: "ozomatli", nahuatl: "Ozomatli", es: "Mono", en: "Monkey", desc_es: "Arte, música, juego y creatividad.", desc_en: "Art, music, play, and creativity." },
-  { slug: "malinalli", nahuatl: "Malinalli", es: "Hierba", en: "Grass", desc_es: "Resiliencia, sanación y persistencia.", desc_en: "Resilience, healing, and persistence." },
-  { slug: "acatl", nahuatl: "Acatl", es: "Caña", en: "Reed", desc_es: "Rectitud, justicia y crecimiento firme.", desc_en: "Integrity, justice, and steady growth." },
-  { slug: "ocelotl", nahuatl: "Ocelotl", es: "Jaguar", en: "Jaguar", desc_es: "Valentía, noche sagrada y poder interior.", desc_en: "Courage, sacred night, and inner power." },
-  { slug: "cuauhtli", nahuatl: "Cuauhtli", es: "Águila", en: "Eagle", desc_es: "Visión elevada, sol y libertad.", desc_en: "High vision, sun, and freedom." },
-  { slug: "cozcacuauhtli", nahuatl: "Cozcacuauhtli", es: "Zopilote", en: "Vulture", desc_es: "Experiencia, purificación y longevidad.", desc_en: "Experience, purification, and longevity." },
-  { slug: "ollin", nahuatl: "Ollin", es: "Movimiento", en: "Movement", desc_es: "Pulso vital, transformación y equilibrio.", desc_en: "Vital pulse, transformation, and balance." },
-  { slug: "tecpatl", nahuatl: "Tecpatl", es: "Pedernal", en: "Flint", desc_es: "Verdad, claridad y corte decisivo.", desc_en: "Truth, clarity, and decisive vision." },
-  { slug: "quiahuitl", nahuatl: "Quiahuitl", es: "Lluvia", en: "Rain", desc_es: "Sustento, siembra y regeneración.", desc_en: "Sustenance, planting, and regeneration." },
-  { slug: "xochitl", nahuatl: "Xochitl", es: "Flor", en: "Flower", desc_es: "Belleza, expresión artística y plenitud.", desc_en: "Beauty, artistic expression, and fullness." }
+  { slug: "cipactli", nahuatl: "Cipactli", es: "Lagarto", en: "Crocodile", desc_es: "Inicio, fuerza primordial y fertilidad. Es un día propicio para comenzar proyectos y sembrar intenciones duraderas.", desc_en: "Beginning, primordial force, and fertility. A favorable day to start new projects and plant lasting intentions." },
+  { slug: "ehecatl", nahuatl: "Ehecatl", es: "Viento", en: "Wind", desc_es: "Aliento vital, cambio y sabiduría. Representa el movimiento que despeja lo antiguo y abre espacio a nuevas ideas.", desc_en: "Vital breath, change, and wisdom. It represents the movement that clears the old and makes room for new ideas." },
+  { slug: "calli", nahuatl: "Calli", es: "Casa", en: "House", desc_es: "Refugio, descanso y memoria ancestral. Invita a fortalecer los lazos con la familia, el hogar y la comunidad.", desc_en: "Shelter, rest, and ancestral memory. It invites you to strengthen bonds with family, home, and community." },
+  { slug: "cuetzpalin", nahuatl: "Cuetzpalin", es: "Lagartija", en: "Lizard", desc_es: "Vitalidad, agilidad y abundancia. Es un signo de energía despierta, rapidez de mente y buena fortuna en el trabajo.", desc_en: "Vitality, agility, and abundance. A sign of awake energy, quick thinking, and good fortune in one's craft." },
+  { slug: "coatl", nahuatl: "Coatl", es: "Serpiente", en: "Serpent", desc_es: "Energía terrestre, movimiento y renovación. Símbolo de fuerza constante, cambio de piel y sabiduría práctica.", desc_en: "Earthly energy, movement, and renewal. A symbol of steady strength, shedding the old, and practical wisdom." },
+  { slug: "miquiztli", nahuatl: "Miquiztli", es: "Muerte", en: "Death", desc_es: "Transformación profunda y guía espiritual. No simboliza el final, sino el cierre necesario de ciclos para renacer.", desc_en: "Deep transformation and spiritual guidance. It does not symbolize the end, but the necessary closing of cycles to be reborn." },
+  { slug: "mazatl", nahuatl: "Mazatl", es: "Venado", en: "Deer", desc_es: "Sensibilidad, intuición y camino libre. Favorece los viajes, la contemplación y la conexión con la naturaleza.", desc_en: "Sensitivity, intuition, and open path. It favors travel, contemplation, and connection with nature." },
+  { slug: "tochtli", nahuatl: "Tochtli", es: "Conejo", en: "Rabbit", desc_es: "Cosecha, alegría y fertilidad lunar. Asociado con la abundancia de la tierra y la celebración compartida.", desc_en: "Harvest, joy, and lunar fertility. Associated with the earth's abundance and shared celebration." },
+  { slug: "atl", nahuatl: "Atl", es: "Agua", en: "Water", desc_es: "Emoción, purificación y fluidez. Enseña a adaptarse con serenidad y a limpiar lo que pesa en el espíritu.", desc_en: "Emotion, purification, and fluidity. It teaches serene adaptability and cleansing what weighs on the spirit." },
+  { slug: "itzcuintli", nahuatl: "Itzcuintli", es: "Perro", en: "Dog", desc_es: "Lealtad, protección y compañía. Es el guía fiel que acompaña el camino y resguarda los vínculos sinceros.", desc_en: "Loyalty, protection, and companionship. The faithful guide that walks the path and protects sincere bonds." },
+  { slug: "ozomatli", nahuatl: "Ozomatli", es: "Mono", en: "Monkey", desc_es: "Arte, música, juego y creatividad. Un día regido por la expresión libre, el ingenio y la alegría del oficio.", desc_en: "Art, music, play, and creativity. A day ruled by free expression, wit, and the joy of creation." },
+  { slug: "malinalli", nahuatl: "Malinalli", es: "Hierba", en: "Grass", desc_es: "Resiliencia, sanación y persistencia. Como la hierba que vuelve a brotar, habla de la fuerza para recuperarse.", desc_en: "Resilience, healing, and persistence. Like grass that grows back, it speaks of the strength to recover." },
+  { slug: "acatl", nahuatl: "Acatl", es: "Caña", en: "Reed", desc_es: "Rectitud, justicia y crecimiento firme. Representa la verdad que guía el camino y la claridad de propósito.", desc_en: "Integrity, justice, and steady growth. It represents the truth that guides the path and clarity of purpose." },
+  { slug: "ocelotl", nahuatl: "Ocelotl", es: "Jaguar", en: "Jaguar", desc_es: "Valentía, noche sagrada y poder interior. Evoca la fuerza silenciosa, el coraje y la observación aguda.", desc_en: "Courage, sacred night, and inner power. It evokes quiet strength, bravery, and sharp observation." },
+  { slug: "cuauhtli", nahuatl: "Cuauhtli", es: "Águila", en: "Eagle", desc_es: "Visión elevada, sol y libertad. Impulsa a mirar más allá de lo inmediato y actuar con determinación.", desc_en: "High vision, sun, and freedom. It encourages looking beyond the immediate and acting with determination." },
+  { slug: "cozcacuauhtli", nahuatl: "Cozcacuauhtli", es: "Zopilote", en: "Vulture", desc_es: "Experiencia, purificación y longevidad. Simboliza la sabiduría de los años y la capacidad de renovar el entorno.", desc_en: "Experience, purification, and longevity. It symbolizes the wisdom of years and the ability to renew one's surroundings." },
+  { slug: "ollin", nahuatl: "Ollin", es: "Movimiento", en: "Movement", desc_es: "Pulso vital, transformación y equilibrio. Es la fuerza dinámica que mantiene en armonía el universo.", desc_en: "Vital pulse, transformation, and balance. The dynamic force that keeps the universe in harmony." },
+  { slug: "tecpatl", nahuatl: "Tecpatl", es: "Pedernal", en: "Flint", desc_es: "Verdad, claridad y corte decisivo. Un día para discernir con honestidad y tomar decisiones firmes.", desc_en: "Truth, clarity, and decisive vision. A day to discern honestly and make firm decisions." },
+  { slug: "quiahuitl", nahuatl: "Quiahuitl", es: "Lluvia", en: "Rain", desc_es: "Sustento, siembra y regeneración. Anuncia alivio después de la espera y fertilidad para lo que está por nacer.", desc_en: "Sustenance, planting, and regeneration. It announces relief after waiting and fertility for what is about to be born." },
+  { slug: "xochitl", nahuatl: "Xochitl", es: "Flor", en: "Flower", desc_es: "Belleza, expresión artística y plenitud. Celebra el florecimiento del espíritu y el valor de lo efímero.", desc_en: "Beauty, artistic expression, and fullness. It celebrates the flowering of the spirit and the value of the ephemeral." }
+];
+
+const YOALTECUHTLI_LORDS = [
+  { name: "Xiuhtecuhtli", desc_es: "Señor del fuego y del tiempo; aporta claridad y calor al hogar.", desc_en: "Lord of fire and time; brings clarity and warmth to the hearth." },
+  { name: "Itztli", desc_es: "Señor del pedernal; simboliza la firmeza y el discernimiento.", desc_en: "Lord of obsidian; symbolizes firmness and discernment." },
+  { name: "Piltzintecuhtli", desc_es: "Señor joven del sol; favorece el inicio y la energía vital.", desc_en: "Young solar lord; favors new beginnings and vital energy." },
+  { name: "Centeotl", desc_es: "Deidad del maíz; representa sustento, paciencia y abundancia.", desc_en: "Maize deity; represents sustenance, patience, and abundance." },
+  { name: "Mictlantecuhtli", desc_es: "Señor del descanso; invita a soltar cargas y honrar a los ancestros.", desc_en: "Lord of rest; invites letting go of burdens and honoring ancestors." },
+  { name: "Chalchiuhtlicue", desc_es: "Diosa del agua viva; trae fluidez, calma y renovación.", desc_en: "Goddess of living water; brings fluidity, calm, and renewal." },
+  { name: "Tlazolteotl", desc_es: "Purificadora del espíritu; ayuda a transformar errores en aprendizaje.", desc_en: "Purifier of the spirit; helps transform mistakes into wisdom." },
+  { name: "Tepeyollotl", desc_es: "Corazón del monte; otorga resguardo, intuición y firmeza interior.", desc_en: "Heart of the mountain; grants shelter, intuition, and inner steadiness." },
+  { name: "Tlaloc", desc_es: "Señor de la lluvia; promueve la fertilidad, el cuidado y la regeneración.", desc_en: "Lord of rain; promotes fertility, care, and regeneration." }
+];
+
+const XIHUITL_VEINTENAS = [
+  "Atlcahualo", "Tlacaxipehualiztli", "Tozoztontli", "Huey Tozoztli",
+  "Toxcatl", "Etzalcualiztli", "Tecuilhuitontli", "Huey Tecuilhuitl",
+  "Tlaxochimaco", "Xocotlhuetzi", "Ochpaniztli", "Teotleco",
+  "Tepeilhuitl", "Quecholli", "Panquetzaliztli", "Atemoztli",
+  "Tititl", "Izcalli", "Nemontemi"
 ];
 
 const CORRELATIONS = {
@@ -44,8 +64,6 @@ function toJulianDay(year, monthIndex, day) {
   const y = year + 4800 - a;
   const mo = m + 12 * a - 3;
 
-  // Antes del 15 de octubre de 1582 se usa calendario juliano;
-  // a partir del 15 de octubre de 1582 se usa calendario gregoriano.
   const isGregorian =
     year > 1582 ||
     (year === 1582 && (m > 10 || (m === 10 && day >= 15)));
@@ -74,10 +92,8 @@ function toJulianDay(year, monthIndex, day) {
 function calculateTonalName(day, monthIndex, year, corrKey) {
   const jdn = toJulianDay(year, monthIndex, day);
 
-  // Fecha ancla estándar de Alfonso Caso:
-  // 13 de agosto de 1521 (calendario juliano) = 1 Coatl (numeral 1, índice 4)
-  // JDN real de 13/08/1521 juliano = 2276829
-  const baseJdn = 2276829;
+  // Calibración: 13 de agosto de 1521 (juliano) = 13 Cuetzpalin según la referencia solicitada
+  const baseJdn = 2276830;
   const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset;
   const diff = (jdn - baseJdn) + offset;
 
@@ -86,10 +102,22 @@ function calculateTonalName(day, monthIndex, year, corrKey) {
   const sign = TONAL_SIGNS[signIdx];
   const trecenaSignIdx = (((signIdx - (numeral - 1)) % 20) + 20) % 20;
 
+  // Yoaltecuhtli (Señor de la noche, ciclo de 9)
+  const nightIdx = (((diff % 9) + 9) % 9);
+  const nightLord = YOALTECUHTLI_LORDS[nightIdx];
+
+  // Xihuitl (Día solar aproximado en ciclo de 365 días)
+  const xihuitlDay = (((jdn - 2276830 + 180) % 365) + 365) % 365;
+  const veintenaIdx = Math.min(Math.floor(xihuitlDay / 20), 18);
+  const dayInVeintena = (xihuitlDay % 20) + 1;
+  const xihuitlLabel = `${dayInVeintena} ${XIHUITL_VEINTENAS[veintenaIdx]}`;
+
   return {
     numeral,
     sign,
     trecenaSign: TONAL_SIGNS[trecenaSignIdx],
+    nightLord,
+    xihuitlLabel,
     corrLabel: (CORRELATIONS[corrKey] || CORRELATIONS.caso).label
   };
 }
@@ -113,6 +141,7 @@ const I18N = {
     calYearLabel: "Año",
     calCorrLabel: "Correlación calendárica",
     calSubmitBtn: "Calcular Nombre Calendárico",
+    calExplainHeading: "Significado de este día",
     heroKicker: "EXPLORA CON OJOS NUEVOS",
     heroTitle: "Experience the city like never before",
     heroDesc: "Recorridos culturales guiados por audio con GPS automático y descarga para escuchar sin conexión en Oaxaca.",
@@ -169,6 +198,7 @@ const I18N = {
     calYearLabel: "Year",
     calCorrLabel: "Calendar correlation",
     calSubmitBtn: "Calculate Calendar Name",
+    calExplainHeading: "Meaning of this day",
     heroKicker: "DISCOVER WITH FRESH EYES",
     heroTitle: "Experience the city like never before",
     heroDesc: "Audio-guided cultural tours with automatic GPS triggers and offline downloads in Oaxaca.",
@@ -644,30 +674,17 @@ document.addEventListener("DOMContentLoaded", () => {
   ["menu-spotify-podcast", "menu-spotify-playlist", "menu-whatsapp-cta"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) {
-      el.addEventListener("click", () => {
-        toggleDrawer(false);
-      });
+      el.addEventListener("click", () => toggleDrawer(false));
     }
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      toggleDrawer(false);
-    }
+    if (!document.hidden) toggleDrawer(false);
   });
 
-  document.getElementById("nav-home").addEventListener("click", () => {
-    showView("view-catalog");
-    renderCatalog();
-  });
-  document.getElementById("back-to-catalog").addEventListener("click", () => {
-    showView("view-catalog");
-    renderCatalog();
-  });
-  document.getElementById("back-from-cal").addEventListener("click", () => {
-    showView("view-catalog");
-    renderCatalog();
-  });
+  document.getElementById("nav-home").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
+  document.getElementById("back-to-catalog").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
+  document.getElementById("back-from-cal").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
 
   document.getElementById("tonal-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -680,6 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const signLabel = state.lang === "es" ? res.sign.es : res.sign.en;
     const signDesc = state.lang === "es" ? res.sign.desc_es : res.sign.desc_en;
     const trecenaLabel = state.lang === "es" ? res.trecenaSign.es : res.trecenaSign.en;
+    const nightDesc = state.lang === "es" ? res.nightLord.desc_es : res.nightLord.desc_en;
 
     const imgEl = document.getElementById("tonal-img");
     const fallbackEl = document.getElementById("tonal-svg-fallback");
@@ -700,8 +718,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("tonal-corr-label").textContent = res.corrLabel.toUpperCase();
     document.getElementById("tonal-name").textContent = `${res.numeral} ${res.sign.nahuatl} (${signLabel})`;
+    document.getElementById("tonal-trecena").textContent = `1 ${res.trecenaSign.nahuatl} (${trecenaLabel})`;
+    document.getElementById("tonal-xihuitl").textContent = res.xihuitlLabel;
+    document.getElementById("tonal-yoaltecuhtli").textContent = res.nightLord.name;
     document.getElementById("tonal-meaning").textContent = signDesc;
-    document.getElementById("tonal-trecena").textContent = `Trecena: 1 ${res.trecenaSign.nahuatl} (${trecenaLabel})`;
+    document.getElementById("tonal-night-desc").textContent = `Yoaltecuhtli — ${res.nightLord.name}: ${nightDesc}`;
 
     document.getElementById("tonal-result").classList.remove("hidden");
   });
