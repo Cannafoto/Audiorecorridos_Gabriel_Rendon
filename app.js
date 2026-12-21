@@ -172,27 +172,32 @@ function toJulianDay(year, monthIndex, day) {
 function calculateTonalName(day, monthIndex, year, corrKey) {
   const jdn = toJulianDay(year, monthIndex, day);
 
-  // Ancla única y exacta (calendario gregoriano):
+  // Ancla exacta verificada en azteccalendar.com (Correlación Alfonso Caso):
   // 7 de junio de 1993 (mesIndex = 5 porque enero es 0)
-  // = 1 Xochitl | Yoaltecuhtli: Tlazolteotl | Xiuhpohualli: 20 Ochpaniztli
+  // Tonalli (Día): 4 Calli (numeral 4 -> índice 3, signo Calli -> índice 2)
+  // Trecena: 1 Xochitl (se calcula automáticamente desde 4 Calli)
+  // Yoaltecuhtli: Tlazolteotl (índice 6 en YOALTECUHTLI_LORDS)
+  // Xiuhpohualli: 20 Ochpaniztli (veintena índice 10, día 20 -> 10*20 + 19 = 219)
   const baseJdn = toJulianDay(1993, 5, 7);
   const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset;
   const diff = (jdn - baseJdn) + offset;
 
-  // 1. Tonalpohualli (Ciclo de 260 días: 13 numerales x 20 signos)
-  // En diff = 0: numeral 1 (índice 0), signo Xochitl (índice 19)
-  const numeral = (((0 + diff) % 13) + 13) % 13 + 1;
-  const signIdx = (((19 + diff) % 20) + 20) % 20;
+  // 1. Tonalli (Tonalpohualli: 13 numerales x 20 signos)
+  // En diff = 0: numeral 4 (índice 3), signo Calli (índice 2)
+  const numeral = (((3 + diff) % 13) + 13) % 13 + 1;
+  const signIdx = (((2 + diff) % 20) + 20) % 20;
   const sign = TONAL_SIGNS[signIdx];
+
+  // Trecena (siempre inicia en 1 del signo correspondiente: 4 Calli - 3 = 1 Xochitl)
   const trecenaSignIdx = (((signIdx - (numeral - 1)) % 20) + 20) % 20;
 
   // 2. Yoaltecuhtli (Señor de la noche, ciclo de 9)
-  // En diff = 0: Tlazolteotl (índice 6 en YOALTECUHTLI_LORDS)
+  // En diff = 0: Tlazolteotl (índice 6)
   const nightIdx = (((6 + diff) % 9) + 9) % 9;
   const nightLord = YOALTECUHTLI_LORDS[nightIdx];
 
   // 3. Xiuhpohualli (Ciclo solar de 365 días)
-  // En diff = 0: 20 Ochpaniztli (veintena índice 10, día 20 -> 10*20 + 19 = 219)
+  // En diff = 0: 20 Ochpaniztli
   const xihuitlDay = (((219 + diff) % 365) + 365) % 365;
   const veintenaIdx = Math.min(Math.floor(xihuitlDay / 20), 18);
   const dayInVeintena = (xihuitlDay % 20) + 1;
@@ -207,6 +212,7 @@ function calculateTonalName(day, monthIndex, year, corrKey) {
     corrLabel: (CORRELATIONS[corrKey] || CORRELATIONS.caso).label
   };
 }
+
 const I18N = {
   es: {
     headerSub: "by Gabo Rendón",
