@@ -205,7 +205,12 @@ function t(key) {
 }
 
 function whatsappLink(message) {
-  return `https://wa.me/${APP_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const encoded = encodeURIComponent(message);
+  if (isAndroid) {
+    return `whatsapp://send?phone=${APP_CONFIG.whatsappNumber}&text=${encoded}`;
+  }
+  return `https://wa.me/${APP_CONFIG.whatsappNumber}?text=${encoded}`;
 }
 
 /* GENERADOR DE ARCHIVO .ICS (APPLE CALENDAR) CON CREADOR HOSTS AROUND OAXACA */
@@ -594,6 +599,21 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("menu-tours").addEventListener("click", () => { toggleDrawer(false); showView("view-catalog"); renderCatalog(); });
   document.getElementById("menu-calendar").addEventListener("click", () => { toggleDrawer(false); showView("view-calendar"); });
 
+  ["menu-spotify-podcast", "menu-spotify-playlist", "menu-whatsapp-cta"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("click", () => {
+        toggleDrawer(false);
+      });
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      toggleDrawer(false);
+    }
+  });
+  
   document.getElementById("nav-home").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
   document.getElementById("back-to-catalog").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
   document.getElementById("back-from-cal").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
