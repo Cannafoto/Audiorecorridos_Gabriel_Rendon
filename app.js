@@ -175,7 +175,7 @@ function calculateTonalName(day, monthIndex, year, corrKey) {
   // Ancla exacta calculada con la misma función:
   // 13 de agosto de 1521 (juliano, mesIndex = 7) = 1 Coatl (numeral 1, índice 4)
   const baseJdn = toJulianDay(1521, 7, 13);
-  const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset;
+  const offset = (CORRELATIONS[corrKey] || CORRELATIONS.caso).offset - 1;
   const diff = (jdn - baseJdn) + offset;
 
   const numeral = (((diff % 13) + 13) % 13) + 1;
