@@ -1,198 +1,133 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#7A1344">
-  <title>Hosts around Oaxaca | Audioguías Culturales</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hosts around Oaxaca</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7A1344" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-  <!-- PANTALLA 1: SELECTOR DE IDIOMA INICIAL -->
-  <section id="language-gate" class="lang-gate">
-    <div class="editorial-line"></div>
+  <!-- Selector inicial de idioma -->
+  <div id="language-gate" class="language-gate">
     <div class="lang-card">
-      <div class="brand-emblem">
-        <svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
-          <circle cx="40" cy="40" r="35" fill="none" stroke="#7A1344" stroke-width="2.5"/>
-          <circle cx="40" cy="40" r="28" fill="none" stroke="#7A1344" stroke-width="1" stroke-dasharray="3 3"/>
-          <path d="M40 12l7 21 21 7-21 7-7 21-7-21-21-7 21-7z" fill="#7A1344"/>
-          <circle cx="40" cy="40" r="4" fill="#F5EBD4"/>
-        </svg>
-      </div>
-      <p class="eyebrow-tag">BY GABO RENDÓN • OAXACA</p>
-      <h1 class="brand-title">Hosts <span>around</span> Oaxaca</h1>
-      <p class="lang-subtitle">
-        Elige tu idioma para comenzar la experiencia<br>
-        <span>Choose your language to begin the experience</span>
-      </p>
-
-      <div class="lang-buttons">
-        <button class="btn-lang" data-select-lang="es">
-          <span class="lang-badge">ES</span>
-          <div class="lang-text">
-            <strong>Español</strong>
-            <small>Audioguías, mapas y cultura viva</small>
-          </div>
-          <span class="arrow">→</span>
-        </button>
-
-        <button class="btn-lang" data-select-lang="en">
-          <span class="lang-badge alt">EN</span>
-          <div class="lang-text">
-            <strong>English</strong>
-            <small>Audio tours, GPS maps &amp; living heritage</small>
-          </div>
-          <span class="arrow">→</span>
-        </button>
-      </div>
-
-      <div class="offline-pill-note">
-        <span>●</span> GPS Automático &bull; Offline Ready
+      <img src="img/host-around-oaxaca-violeta.png" alt="Hosts around Oaxaca" class="gate-logo" />
+      <p class="lang-sub">Select your language / Selecciona tu idioma</p>
+      <div class="lang-actions">
+        <button class="btn-primary" data-select-lang="es">Español</button>
+        <button class="btn-secondary" data-select-lang="en">English</button>
       </div>
     </div>
-    <div class="editorial-line"></div>
-  </section>
+  </div>
 
-  <!-- APLICACIÓN PRINCIPAL DEL CLIENTE -->
+  <!-- Contenedor principal de la aplicación -->
   <div id="app-shell" class="app-shell hidden">
     <header class="app-header">
-      <div class="header-left" id="nav-home">
-        <div class="mini-compass">✦</div>
-        <div>
-          <span class="header-brand">Hosts around Oaxaca</span>
-          <small class="header-sub" data-i18n="headerSub">by Gabo Rendón</small>
-        </div>
+      <div class="header-left">
+        <button id="open-menu-btn" class="icon-btn" aria-label="Menú">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <button id="nav-home" class="brand-btn">
+          <img src="img/host-around-oaxaca-violeta.png" alt="Hosts around Oaxaca" class="header-logo" />
+          <span class="brand-sub" data-i18n="headerSub">by Gabo Rendón</span>
+        </button>
       </div>
-
-      <div class="header-actions">
-        <button id="toggle-lang-btn" class="chip-btn" title="Cambiar idioma">EN</button>
-        <button id="open-menu-btn" class="chip-btn menu-chip" aria-label="Abrir menú">☰</button>
-      </div>
+      <button id="toggle-lang-btn" class="lang-pill">EN</button>
     </header>
 
-    <!-- MENÚ LATERAL DESPLEGABLE (SIN ADMIN) -->
+    <!-- Menú lateral deslizable -->
     <div id="menu-backdrop" class="menu-backdrop hidden"></div>
     <aside id="nav-drawer" class="nav-drawer hidden">
       <div class="drawer-header">
-        <div>
-          <span class="header-brand" style="color:var(--pergamino);">Hosts around Oaxaca</span>
-          <small style="color:var(--rosa-suave); font-size:0.75rem;">by Gabo Rendón</small>
-        </div>
-        <button id="close-menu-btn" class="drawer-close" aria-label="Cerrar menú">✕</button>
+        <img src="img/host-around-oaxaca-violeta.png" alt="Hosts around Oaxaca" class="drawer-logo" />
+        <button id="close-menu-btn" class="icon-btn" aria-label="Cerrar">✕</button>
       </div>
-
-      <nav class="drawer-nav">
-        <button class="drawer-item" id="menu-tours">
-          <span>🗺️</span>
-          <span data-i18n="menuTours">Recorridos</span>
-        </button>
-
-        <button class="drawer-item" id="menu-calendar">
-          <span>☀️</span>
-          <span data-i18n="menuCalendar">Nombre Calendárico</span>
-        </button>
-
-        <a class="drawer-item" id="menu-spotify-podcast" href="https://open.spotify.com/show/7BpJ1itoPi8gdVQYtOlhi8?si=44dc611022aa4981" target="_blank" rel="noopener noreferrer">
-          <span>🎙️</span>
-          <span data-i18n="menuPodcast">Podcast en Spotify</span>
-        </a>
-
-        <a class="drawer-item" id="menu-spotify-playlist" href="https://open.spotify.com/playlist/6b6Wprdm0Jtfig7j030E6X?si=de15e65f600f4e2a" target="_blank" rel="noopener noreferrer">
-          <span>🎶</span>
-          <div class="drawer-item-text">
-            <span data-i18n="menuPlaylist">Playlist</span>
-            <small>Ritmos tradicionales y modernos de Oaxaca</small>
-          </div>
-        </a>
-
-        <div class="drawer-spacer"></div>
-
-        <a class="drawer-cta-whatsapp" id="menu-whatsapp-cta" href="#" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.9 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
-          </svg>
-          <span data-i18n="menuContact">Contáctanos</span>
-        </a>
+      <nav class="drawer-links">
+        <button id="menu-tours" class="drawer-link" data-i18n="menuTours">Recorridos</button>
+        <button id="menu-calendar" class="drawer-link" data-i18n="menuCalendar">Nombre Calendárico</button>
+        <a id="menu-spotify-podcast" class="drawer-link" target="_blank" rel="noopener noreferrer" data-i18n="menuPodcast">Podcast en Spotify</a>
+        <a id="menu-spotify-playlist" class="drawer-link" target="_blank" rel="noopener noreferrer" data-i18n="menuPlaylist">Playlist</a>
+        <a id="menu-whatsapp-cta" class="drawer-link drawer-cta" target="_blank" rel="noopener noreferrer" data-i18n="menuContact">Contáctanos</a>
       </nav>
     </aside>
 
-    <!-- VISTA CATÁLOGO DE RUTAS -->
-    <main id="view-catalog" class="container view-section">
-      <div class="hero-banner">
+    <!-- Vista: Catálogo de recorridos -->
+    <main id="view-catalog" class="view-container">
+      <section class="hero-card">
         <span class="hero-kicker" data-i18n="heroKicker">EXPLORA CON OJOS NUEVOS</span>
-        <h2 data-i18n="heroTitle">Experience the city like never before</h2>
+        <h1 data-i18n="heroTitle">Experience the city like never before</h1>
         <p data-i18n="heroDesc">Recorridos culturales guiados por audio con GPS automático y descarga para escuchar sin conexión en Oaxaca.</p>
-      </div>
+      </section>
 
-      <div class="section-heading">
-        <h3 data-i18n="availableTours">Recorridos Disponibles</h3>
-        <span class="count-badge" id="routes-count">1</span>
+      <div class="section-head">
+        <h2 data-i18n="availableTours">Recorridos Disponibles</h2>
+        <span id="routes-count" class="count-badge">0</span>
       </div>
-
       <div id="routes-grid" class="routes-grid"></div>
     </main>
 
-    <!-- VISTA DETALLE Y REPRODUCTOR DE RUTA -->
-    <main id="view-tour" class="container view-section hidden">
-      <div id="tour-header-card" class="tour-hero-card"></div>
-      <div id="access-panel" class="access-card"></div>
+    <!-- Vista: Detalle de recorrido -->
+    <main id="view-tour" class="view-container hidden">
+      <button id="back-to-catalog" class="floating-back">
+        ← <span data-i18n="backFloating">Recorridos</span>
+      </button>
 
-      <section class="map-section">
-        <div class="map-toolbar">
+      <section id="tour-header-card" class="tour-header-card"></section>
+      <section id="access-panel" class="access-panel"></section>
+
+      <section class="card-section">
+        <div class="map-head">
           <div>
             <h3 data-i18n="interactiveMap">Mapa &amp; Geovallas GPS</h3>
-            <small id="gps-status-text" data-i18n="gpsStandby">GPS en espera • Toca una parada o simula tu ubicación</small>
+            <p id="gps-status-text" class="gps-status" data-i18n="gpsStandby">GPS en espera • Toca una parada o simula tu ubicación</p>
           </div>
           <label class="switch-label">
-            <input type="checkbox" id="auto-gps-toggle" checked>
-            <span class="switch-text" data-i18n="autoPlayGps">Auto-Audio GPS</span>
+            <input type="checkbox" id="auto-gps-toggle" checked />
+            <span data-i18n="autoPlayGps">Auto-Audio GPS</span>
           </label>
         </div>
-
-        <div id="tour-map" class="map-canvas"></div>
-
-        <div class="simulator-bar">
+        <div id="tour-map" class="tour-map"></div>
+        <div class="sim-bar">
           <span class="sim-label" data-i18n="simLabel">Simulador de llegada GPS (Demo):</span>
           <div id="sim-buttons" class="sim-buttons"></div>
         </div>
       </section>
 
-      <section class="stops-section">
+      <section class="card-section">
         <h3 data-i18n="stopsHeading">Paradas del Recorrido</h3>
         <div id="stops-list" class="stops-list"></div>
       </section>
-
-      <button id="back-to-catalog" class="floating-back-btn" aria-label="Volver a recorridos">
-        <span class="back-arrow">←</span>
-        <span data-i18n="backFloating">Recorridos</span>
-      </button>
     </main>
 
-    <!-- VISTA NOMBRE CALENDÁRICO -->
-    <main id="view-calendar" class="container view-section hidden">
-      <div class="hero-banner">
+    <!-- Vista: Nombre Calendárico -->
+    <main id="view-calendar" class="view-container hidden">
+      <button id="back-from-cal" class="floating-back">
+        ← <span data-i18n="backFloating">Recorridos</span>
+      </button>
+
+      <section class="card-section calendar-intro">
         <span class="hero-kicker" data-i18n="calKicker">COSMOVISIÓN MESOAMERICANA</span>
         <h2 data-i18n="calTitle">Tu Nombre Calendárico</h2>
-        <p data-i18n="calDesc">Descubre el numeral y el signo del día que te corresponden según la cuenta sagrada (Tonalpohualli) de 260 días.</p>
-      </div>
+        <p data-i18n="calDesc">Descubre el numeral, signo, trecena, año solar y señor de la noche según la cuenta sagrada (Tonalpohualli) y el calendario solar (Xiuhpohualli).</p>
 
-      <div class="calendar-card">
-        <form id="tonal-form" class="cal-form">
-          <div class="form-row three-cols">
-            <label>
-              <span data-i18n="calDayLabel">Día</span>
-              <input type="number" id="cal-day" min="1" max="31" required>
-            </label>
-            <label>
-              <span data-i18n="calMonthLabel">Mes</span>
-              <select id="cal-month">
+        <form id="tonal-form" class="tonal-form">
+          <div class="form-row-3">
+            <div class="field-group">
+              <label for="cal-day" data-i18n="calDayLabel">Día</label>
+              <input type="number" id="cal-day" min="1" max="31" required />
+            </div>
+            <div class="field-group">
+              <label for="cal-month" data-i18n="calMonthLabel">Mes</label>
+              <select id="cal-month" required>
                 <option value="0">Enero / Jan</option>
                 <option value="1">Febrero / Feb</option>
                 <option value="2">Marzo / Mar</option>
@@ -206,142 +141,163 @@
                 <option value="10">Noviembre / Nov</option>
                 <option value="11">Diciembre / Dec</option>
               </select>
-            </label>
-            <label>
-              <span data-i18n="calYearLabel">Año</span>
-              <input type="number" id="cal-year" min="1500" max="2100" required>
-            </label>
+            </div>
+            <div class="field-group">
+              <label for="cal-year" data-i18n="calYearLabel">Año</label>
+              <input type="number" id="cal-year" min="1" max="3000" required />
+            </div>
           </div>
 
-          <label>
-            <span data-i18n="calCorrLabel">Correlación calendárica</span>
+          <div class="field-group">
+            <label for="cal-correlation" data-i18n="calCorrLabel">Correlación calendárica</label>
             <select id="cal-correlation">
-              <option value="caso">Alfonso Caso (Estándar)</option>
-              <option value="nicholson">Alfonso Caso / Nicholson (Alineación veintena)</option>
+              <option value="caso">Alfonso Caso</option>
+              <option value="nicholson">Alfonso Caso / Nicholson (Veintena)</option>
               <option value="rodriguez">Francisco Rodríguez Cortés</option>
             </select>
-          </label>
+          </div>
 
-          <button type="submit" class="btn-primary" data-i18n="calSubmitBtn">Calcular Nombre Calendárico</button>
+          <button type="submit" class="btn-primary btn-full" data-i18n="calSubmitBtn">Calcular Nombre Calendárico</button>
         </form>
+      </section>
 
-        <!-- RESULTADO LIMPIO (SIN WHATSAPP NI .ICS) -->
-        <div id="tonal-result" class="tonal-result hidden">
-          <div class="tonal-visual">
-            <img id="tonal-img" class="tonal-sign-img hidden" alt="">
-            <div id="tonal-svg-fallback" class="tonal-glyph-box"></div>
+      <!-- Resultado del cálculo calendárico -->
+      <section id="tonal-result" class="tonal-result-card theme-cochinilla hidden">
+        <p id="tonal-date-warning" class="date-warning hidden"></p>
+
+        <div class="tonal-result-header">
+          <div id="tonal-glyph-wrap" class="tonal-glyph-wrap">
+            <img id="tonal-img" class="hidden" alt="" />
+            <div id="tonal-svg-fallback" class="tonal-fallback"></div>
           </div>
-          <span class="hero-kicker" id="tonal-corr-label">ALFONSO CASO</span>
-          <h3 id="tonal-name">13 Cuetzpalin (Lagartija)</h3>
+          <span id="tonal-corr-label" class="tonal-corr-label"></span>
+          <h3 id="tonal-name" class="tonal-main-name"></h3>
+          <p id="tonal-selected-date" class="tonal-selected-date"></p>
+        </div>
 
-          <div class="tonal-grid-meta">
-            <div class="tonal-meta-card">
-              <span class="meta-label">Trecena <small>(13 días)</small></span>
-              <strong id="tonal-trecena">—</strong>
-            </div>
-            <div class="tonal-meta-card">
-              <span class="meta-label">Xihuitl <small>(Día solar)</small></span>
-              <strong id="tonal-xihuitl">—</strong>
-            </div>
-            <div class="tonal-meta-card">
-              <span class="meta-label">Yoaltecuhtli <small>(Señor de la noche)</small></span>
-              <strong id="tonal-yoaltecuhtli">—</strong>
-            </div>
+        <!-- Cuadrícula de los 5 ciclos calendáricos -->
+        <div class="tonal-grid-5">
+          <div class="tonal-cell">
+            <span class="cell-label" data-i18n="lblTonalli">Tonalli</span>
+            <small class="cell-sub" data-i18n="subTonalli">Día</small>
+            <strong id="val-tonalli"></strong>
           </div>
-
-          <div class="tonal-explanation">
-            <h4 data-i18n="calExplainHeading">Significado de este día</h4>
-            <p id="tonal-meaning"></p>
-            <p id="tonal-night-desc" class="tonal-sub-explain"></p>
+          <div class="tonal-cell">
+            <span class="cell-label" data-i18n="lblTrecena">Trecena</span>
+            <small class="cell-sub" data-i18n="subTrecena">Periodo de 13 días</small>
+            <strong id="val-trecena"></strong>
           </div>
-
-          <div class="tonal-actions">
-            <button type="button" id="tonal-view-tours-btn" class="btn-primary tonal-cta-btn" data-i18n="viewToursCta">Ver recorridos</button>
+          <div class="tonal-cell">
+            <span class="cell-label" data-i18n="lblXihuitl">Xihuitl</span>
+            <small class="cell-sub" data-i18n="subXihuitl">Año solar</small>
+            <strong id="val-xihuitl"></strong>
+          </div>
+          <div class="tonal-cell">
+            <span class="cell-label" data-i18n="lblYoaltecuhtli">Yoaltecuhtli</span>
+            <small class="cell-sub" data-i18n="subYoaltecuhtli">Señor de la noche</small>
+            <strong id="val-yoaltecuhtli"></strong>
+          </div>
+          <div class="tonal-cell cell-wide">
+            <span class="cell-label" data-i18n="lblXiuhpohualli">Xiuhpohualli</span>
+            <small class="cell-sub" data-i18n="subXiuhpohualli">Calendario de 365 días</small>
+            <strong id="val-xiuhpohualli"></strong>
           </div>
         </div>
-      </div>
 
-      <button id="back-from-cal" class="floating-back-btn" aria-label="Volver a recorridos">
-        <span class="back-arrow">←</span>
-        <span data-i18n="backFloating">Recorridos</span>
-      </button>
+        <div class="tonal-meaning-box">
+          <h4 data-i18n="calExplainHeading">Significado de este día</h4>
+          <p id="tonal-meaning"></p>
+          <p id="tonal-night-desc" class="tonal-night-desc"></p>
+        </div>
+
+        <!-- Selector de tema visual y acciones de compartir -->
+        <div class="share-panel">
+          <span class="share-theme-label" data-i18n="themePickerLabel">Estilo para guardar o compartir:</span>
+          <div class="theme-swatches">
+            <button type="button" class="swatch-btn active" data-theme="cochinilla">
+              <span class="swatch-dot dot-cochinilla"></span>
+              <span data-i18n="themeCochinilla">Grana cochinilla</span>
+            </button>
+            <button type="button" class="swatch-btn" data-theme="anil">
+              <span class="swatch-dot dot-anil"></span>
+              <span data-i18n="themeAnil">Azul añil</span>
+            </button>
+            <button type="button" class="swatch-btn" data-theme="pergamino">
+              <span class="swatch-dot dot-pergamino"></span>
+              <span data-i18n="themePergamino">Pergamino</span>
+            </button>
+          </div>
+          <div class="share-actions">
+            <button type="button" id="share-card-btn" class="btn-share" data-i18n="shareBtn">Compartir / Guardar imagen</button>
+            <button type="button" id="tonal-view-tours-btn" class="btn-secondary-light" data-i18n="viewToursCta">Ver recorridos</button>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!-- REPRODUCTOR DE AUDIO FLOTANTE -->
+    <!-- Reproductor flotante inferior -->
     <div id="audio-dock" class="audio-dock hidden">
-      <div class="dock-content">
-        <div class="dock-info">
-          <span class="dock-badge" id="dock-trigger-badge">GPS</span>
-          <div>
-            <strong id="dock-stop-title">Parada 1</strong>
-            <small id="dock-stop-sub">Hosts around Oaxaca</small>
-          </div>
+      <div class="dock-top">
+        <div class="dock-meta">
+          <span id="dock-trigger-badge" class="dock-badge"></span>
+          <strong id="dock-stop-title"></strong>
+          <small id="dock-stop-sub"></small>
         </div>
-
-        <div class="dock-controls">
-          <button id="dock-prev" class="icon-btn" aria-label="Anterior">⏮</button>
-          <button id="dock-play-pause" class="play-circle" aria-label="Reproducir o pausar">▶</button>
-          <button id="dock-next" class="icon-btn" aria-label="Siguiente">⏭</button>
-        </div>
+        <button id="dock-close-btn" class="dock-close" aria-label="Cerrar reproductor">✕</button>
       </div>
-      <div class="progress-wrap">
-        <input type="range" id="dock-progress" min="0" max="100" value="0">
-        <div class="time-row">
-          <span id="dock-current-time">00:00</span>
-          <span id="dock-duration">01:30</span>
-        </div>
+      <div class="dock-progress-row">
+        <span id="dock-current-time">00:00</span>
+        <input type="range" id="dock-progress" min="0" max="100" value="0" />
+        <span id="dock-total-time">01:30</span>
+      </div>
+      <div class="dock-controls">
+        <button id="dock-prev" class="dock-btn" aria-label="Anterior">⏮</button>
+        <button id="dock-play-pause" class="dock-btn dock-play" aria-label="Reproducir o pausar">▶</button>
+        <button id="dock-next" class="dock-btn" aria-label="Siguiente">⏭</button>
       </div>
     </div>
 
-    <!-- MODAL DE PAGO / CÓDIGO DE ACCESO -->
+    <!-- Modal de desbloqueo de recorrido -->
     <div id="unlock-modal" class="modal-backdrop hidden">
-      <div class="modal-box">
-        <button id="close-modal-btn" class="modal-close">✕</button>
+      <div class="modal-card">
+        <button id="close-modal-btn" class="modal-close" aria-label="Cerrar">✕</button>
         <span class="hero-kicker" data-i18n="unlockKicker">ACCESO COMPLETO POR PERSONA</span>
-        <h3 id="modal-route-title">Raíces Zapotecas</h3>
-        <p class="muted-text" data-i18n="unlockDesc">Desbloquea todas las audioguías, el mapa GPS automático, el podcast y el PDF histórico.</p>
+        <h3 id="modal-route-title"></h3>
+        <p class="modal-desc" data-i18n="unlockDesc">Desbloquea todas las audioguías, el mapa GPS automático, el podcast y el PDF histórico.</p>
 
-        <div class="unlock-tabs">
+        <div class="modal-tabs">
           <button class="tab-btn active" data-tab="code" data-i18n="tabCode">Tengo un código</button>
           <button class="tab-btn" data-tab="pay" data-i18n="tabPay">Pagar en línea</button>
         </div>
 
         <div id="tab-code" class="tab-panel">
-          <label class="input-label" data-i18n="enterCodeLabel">Ingresa el código enviado por tu guía vía WhatsApp:</label>
-          <div class="code-input-row">
-            <input type="text" id="access-code-input" placeholder="Ej. OAXACA2026" maxlength="16">
+          <label for="access-code-input" data-i18n="enterCodeLabel">Ingresa el código enviado por tu guía vía WhatsApp:</label>
+          <div class="code-row">
+            <input type="text" id="access-code-input" placeholder="OAXACA2026" />
             <button id="redeem-code-btn" class="btn-primary" data-i18n="redeemBtn">Activar</button>
           </div>
-          <small class="hint-text" data-i18n="demoCodeHint">Código de demostración: <strong>OAXACA2026</strong></small>
-          <p id="code-feedback" class="feedback-msg"></p>
+          <small class="code-hint" data-i18n="demoCodeHint">Código de demostración: OAXACA2026</small>
+          <p id="code-feedback" class="code-feedback"></p>
         </div>
 
         <div id="tab-pay" class="tab-panel hidden">
-          <div class="price-display">
-            <span data-i18n="oneTimePay">Pago único por persona:</span>
-            <strong id="modal-price-tag">$350 MXN / $20 USD</strong>
-          </div>
-          <div class="payment-buttons">
-            <button class="btn-mp" data-sim-pay="Mercado Pago">
-              <span>Mercado Pago</span>
+          <p class="pay-label"><span data-i18n="oneTimePay">Pago único por persona:</span> <strong id="modal-price-tag"></strong></p>
+          <div class="pay-buttons">
+            <button class="pay-btn mp" data-sim-pay="mp">
+              <strong>Mercado Pago</strong>
               <small data-i18n="mpSub">Tarjetas, SPEI y efectivo</small>
             </button>
-            <button class="btn-pp" data-sim-pay="PayPal">
-              <span>PayPal</span>
+            <button class="pay-btn pp" data-sim-pay="pp">
+              <strong>PayPal</strong>
               <small data-i18n="ppSub">Pago internacional seguro</small>
             </button>
           </div>
         </div>
       </div>
     </div>
-
-    <footer class="app-footer">
-      <div class="editorial-line"></div>
-      <p>Hosts around Oaxaca &copy; 2026 &bull; by Gabo Rendón</p>
-    </footer>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
