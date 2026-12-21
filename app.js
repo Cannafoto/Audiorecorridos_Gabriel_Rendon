@@ -10,26 +10,26 @@ const APP_CONFIG = {
 const WHATSAPP_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.9 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>`;
 
 const TONAL_SIGNS = [
-  { nahuatl: "Cipactli", es: "Lagarto", en: "Crocodile", icon: "🐊", desc_es: "Inicio, fuerza primordial y fertilidad.", desc_en: "Beginning, primordial force, and fertility." },
-  { nahuatl: "Ehecatl", es: "Viento", en: "Wind", icon: "🌬️", desc_es: "Aliento vital, cambio y sabiduría.", desc_en: "Vital breath, change, and wisdom." },
-  { nahuatl: "Calli", es: "Casa", en: "House", icon: "🏛️", desc_es: "Refugio, descanso y memoria ancestral.", desc_en: "Shelter, rest, and ancestral memory." },
-  { nahuatl: "Cuetzpalin", es: "Lagartija", en: "Lizard", icon: "🦎", desc_es: "Vitalidad, agilidad y abundancia.", desc_en: "Vitality, agility, and abundance." },
-  { nahuatl: "Coatl", es: "Serpiente", en: "Serpent", icon: "🐍", desc_es: "Energía terrestre, movimiento y renovación.", desc_en: "Earthly energy, movement, and renewal." },
-  { nahuatl: "Miquiztli", es: "Muerte", en: "Death", icon: "💀", desc_es: "Transformación profunda y guía espiritual.", desc_en: "Deep transformation and spiritual guidance." },
-  { nahuatl: "Mazatl", es: "Venado", en: "Deer", icon: "🦌", desc_es: "Sensibilidad, intuición y camino libre.", desc_en: "Sensitivity, intuition, and open path." },
-  { nahuatl: "Tochtli", es: "Conejo", en: "Rabbit", icon: "🐇", desc_es: "Cosecha, alegría y fertilidad lunar.", desc_en: "Harvest, joy, and lunar fertility." },
-  { nahuatl: "Atl", es: "Agua", en: "Water", icon: "💧", desc_es: "Emoción, purificación y fluidez.", desc_en: "Emotion, purification, and fluidity." },
-  { nahuatl: "Itzcuintli", es: "Perro", en: "Dog", icon: "🐕", desc_es: "Lealtad, protección y compañía.", desc_en: "Loyalty, protection, and companionship." },
-  { nahuatl: "Ozomatli", es: "Mono", en: "Monkey", icon: "🐒", desc_es: "Arte, música, juego y creatividad.", desc_en: "Art, music, play, and creativity." },
-  { nahuatl: "Malinalli", es: "Hierba", en: "Grass", icon: "🌿", desc_es: "Resiliencia, sanación y persistencia.", desc_en: "Resilience, healing, and persistence." },
-  { nahuatl: "Acatl", es: "Caña", en: "Reed", icon: "🌾", desc_es: "Rectitud, justicia y crecimiento firme.", desc_en: "Integrity, justice, and steady growth." },
-  { nahuatl: "Ocelotl", es: "Jaguar", en: "Jaguar", icon: "🐆", desc_es: "Valentía, noche sagrada y poder interior.", desc_en: "Courage, sacred night, and inner power." },
-  { nahuatl: "Cuauhtli", es: "Águila", en: "Eagle", icon: "🦅", desc_es: "Visión elevada, sol y libertad.", desc_en: "High vision, sun, and freedom." },
-  { nahuatl: "Cozcacuauhtli", es: "Zopilote", en: "Vulture", icon: "🪶", desc_es: "Experiencia, purificación y longevidad.", desc_en: "Experience, purification, and longevity." },
-  { nahuatl: "Ollin", es: "Movimiento", en: "Movement", icon: "☀️", desc_es: "Pulso vital, transformación y equilibrio.", desc_en: "Vital pulse, transformation, and balance." },
-  { nahuatl: "Tecpatl", es: "Pedernal", en: "Flint", icon: "🗡️", desc_es: "Verdad, claridad y corte decisivo.", desc_en: "Truth, clarity, and decisive vision." },
-  { nahuatl: "Quiahuitl", es: "Lluvia", en: "Rain", icon: "🌧️", desc_es: "Sustento, siembra y regeneración.", desc_en: "Sustenance, planting, and regeneration." },
-  { nahuatl: "Xochitl", es: "Flor", en: "Flower", icon: "🌺", desc_es: "Belleza, expresión artística y plenitud.", desc_en: "Beauty, artistic expression, and fullness." }
+  { slug: "cipactli", nahuatl: "Cipactli", es: "Lagarto", en: "Crocodile", desc_es: "Inicio, fuerza primordial y fertilidad.", desc_en: "Beginning, primordial force, and fertility." },
+  { slug: "ehecatl", nahuatl: "Ehecatl", es: "Viento", en: "Wind", desc_es: "Aliento vital, cambio y sabiduría.", desc_en: "Vital breath, change, and wisdom." },
+  { slug: "calli", nahuatl: "Calli", es: "Casa", en: "House", desc_es: "Refugio, descanso y memoria ancestral.", desc_en: "Shelter, rest, and ancestral memory." },
+  { slug: "cuetzpalin", nahuatl: "Cuetzpalin", es: "Lagartija", en: "Lizard", desc_es: "Vitalidad, agilidad y abundancia.", desc_en: "Vitality, agility, and abundance." },
+  { slug: "coatl", nahuatl: "Coatl", es: "Serpiente", en: "Serpent", desc_es: "Energía terrestre, movimiento y renovación.", desc_en: "Earthly energy, movement, and renewal." },
+  { slug: "miquiztli", nahuatl: "Miquiztli", es: "Muerte", en: "Death", desc_es: "Transformación profunda y guía espiritual.", desc_en: "Deep transformation and spiritual guidance." },
+  { slug: "mazatl", nahuatl: "Mazatl", es: "Venado", en: "Deer", desc_es: "Sensibilidad, intuición y camino libre.", desc_en: "Sensitivity, intuition, and open path." },
+  { slug: "tochtli", nahuatl: "Tochtli", es: "Conejo", en: "Rabbit", desc_es: "Cosecha, alegría y fertilidad lunar.", desc_en: "Harvest, joy, and lunar fertility." },
+  { slug: "atl", nahuatl: "Atl", es: "Agua", en: "Water", desc_es: "Emoción, purificación y fluidez.", desc_en: "Emotion, purification, and fluidity." },
+  { slug: "itzcuintli", nahuatl: "Itzcuintli", es: "Perro", en: "Dog", desc_es: "Lealtad, protección y compañía.", desc_en: "Loyalty, protection, and companionship." },
+  { slug: "ozomatli", nahuatl: "Ozomatli", es: "Mono", en: "Monkey", desc_es: "Arte, música, juego y creatividad.", desc_en: "Art, music, play, and creativity." },
+  { slug: "malinalli", nahuatl: "Malinalli", es: "Hierba", en: "Grass", desc_es: "Resiliencia, sanación y persistencia.", desc_en: "Resilience, healing, and persistence." },
+  { slug: "acatl", nahuatl: "Acatl", es: "Caña", en: "Reed", desc_es: "Rectitud, justicia y crecimiento firme.", desc_en: "Integrity, justice, and steady growth." },
+  { slug: "ocelotl", nahuatl: "Ocelotl", es: "Jaguar", en: "Jaguar", desc_es: "Valentía, noche sagrada y poder interior.", desc_en: "Courage, sacred night, and inner power." },
+  { slug: "cuauhtli", nahuatl: "Cuauhtli", es: "Águila", en: "Eagle", desc_es: "Visión elevada, sol y libertad.", desc_en: "High vision, sun, and freedom." },
+  { slug: "cozcacuauhtli", nahuatl: "Cozcacuauhtli", es: "Zopilote", en: "Vulture", desc_es: "Experiencia, purificación y longevidad.", desc_en: "Experience, purification, and longevity." },
+  { slug: "ollin", nahuatl: "Ollin", es: "Movimiento", en: "Movement", desc_es: "Pulso vital, transformación y equilibrio.", desc_en: "Vital pulse, transformation, and balance." },
+  { slug: "tecpatl", nahuatl: "Tecpatl", es: "Pedernal", en: "Flint", desc_es: "Verdad, claridad y corte decisivo.", desc_en: "Truth, clarity, and decisive vision." },
+  { slug: "quiahuitl", nahuatl: "Quiahuitl", es: "Lluvia", en: "Rain", desc_es: "Sustento, siembra y regeneración.", desc_en: "Sustenance, planting, and regeneration." },
+  { slug: "xochitl", nahuatl: "Xochitl", es: "Flor", en: "Flower", desc_es: "Belleza, expresión artística y plenitud.", desc_en: "Beauty, artistic expression, and fullness." }
 ];
 
 const CORRELATIONS = {
@@ -48,9 +48,10 @@ const I18N = {
     menuContact: "Contáctanos",
     moreInfoBtn: "Más información",
     addAppleCal: "Añadir a Apple Calendar (.ics)",
+    viewToursCta: "Ver recorridos",
     calKicker: "COSMOVISIÓN MESOAMERICANA",
     calTitle: "Tu Nombre Calendárico",
-    calDesc: "Descubre el numeral y el signo del día que te corresponden según la cuenta sagrada de 260 días.",
+    calDesc: "Descubre el numeral y el signo del día que te corresponden según la cuenta sagrada (Tonalpohualli) de 260 días.",
     calDayLabel: "Día",
     calMonthLabel: "Mes",
     calYearLabel: "Año",
@@ -103,9 +104,10 @@ const I18N = {
     menuContact: "Contact us",
     moreInfoBtn: "More info",
     addAppleCal: "Add to Apple Calendar (.ics)",
+    viewToursCta: "View tours",
     calKicker: "MESOAMERICAN COSMOVISION",
     calTitle: "Your Calendar Name",
-    calDesc: "Discover your day number and sign according to the sacred 260-day count.",
+    calDesc: "Discover your day number and sign according to the sacred (Tonalpohualli) 260-day count.",
     calDayLabel: "Day",
     calMonthLabel: "Month",
     calYearLabel: "Year",
@@ -191,8 +193,7 @@ const state = {
   progressTimer: null,
   audioCtx: null,
   oscillator: null,
-  mapInstance: null,
-  lastTonalDate: null
+  mapInstance: null
 };
 
 function saveState() {
@@ -213,7 +214,6 @@ function whatsappLink(message) {
   return `https://wa.me/${APP_CONFIG.whatsappNumber}?text=${encoded}`;
 }
 
-/* GENERADOR DE ARCHIVO .ICS (APPLE CALENDAR) CON CREADOR HOSTS AROUND OAXACA */
 function downloadIcsEvent(title, description, dateObj) {
   const pad = (n) => String(n).padStart(2, "0");
   const y = dateObj.getFullYear();
@@ -596,8 +596,16 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("close-menu-btn").addEventListener("click", () => toggleDrawer(false));
   document.getElementById("menu-backdrop").addEventListener("click", () => toggleDrawer(false));
 
-  document.getElementById("menu-tours").addEventListener("click", () => { toggleDrawer(false); showView("view-catalog"); renderCatalog(); });
-  document.getElementById("menu-calendar").addEventListener("click", () => { toggleDrawer(false); showView("view-calendar"); });
+  document.getElementById("menu-tours").addEventListener("click", () => {
+    toggleDrawer(false);
+    showView("view-catalog");
+    renderCatalog();
+  });
+
+  document.getElementById("menu-calendar").addEventListener("click", () => {
+    toggleDrawer(false);
+    showView("view-calendar");
+  });
 
   ["menu-spotify-podcast", "menu-spotify-playlist", "menu-whatsapp-cta"].forEach((id) => {
     const el = document.getElementById(id);
@@ -613,10 +621,19 @@ document.addEventListener("DOMContentLoaded", () => {
       toggleDrawer(false);
     }
   });
-  
-  document.getElementById("nav-home").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
-  document.getElementById("back-to-catalog").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
-  document.getElementById("back-from-cal").addEventListener("click", () => { showView("view-catalog"); renderCatalog(); });
+
+  document.getElementById("nav-home").addEventListener("click", () => {
+    showView("view-catalog");
+    renderCatalog();
+  });
+  document.getElementById("back-to-catalog").addEventListener("click", () => {
+    showView("view-catalog");
+    renderCatalog();
+  });
+  document.getElementById("back-from-cal").addEventListener("click", () => {
+    showView("view-catalog");
+    renderCatalog();
+  });
 
   document.getElementById("tonal-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -625,39 +642,55 @@ document.addEventListener("DOMContentLoaded", () => {
     const y = Number(document.getElementById("cal-year").value);
     const corr = document.getElementById("cal-correlation").value;
     const res = calculateTonalName(d, m, y, corr);
-    state.lastTonalDate = { title: `${res.numeral} ${res.sign.nahuatl}`, desc: res.sign.desc_es, dateObj: new Date() };
 
     const signLabel = state.lang === "es" ? res.sign.es : res.sign.en;
     const signDesc = state.lang === "es" ? res.sign.desc_es : res.sign.desc_en;
     const trecenaLabel = state.lang === "es" ? res.trecenaSign.es : res.trecenaSign.en;
 
-    document.getElementById("tonal-symbol").textContent = res.sign.icon;
+    const imgEl = document.getElementById("tonal-img");
+    const fallbackEl = document.getElementById("tonal-svg-fallback");
+    fallbackEl.innerHTML = `<div style="text-align:center;"><strong style="font-size:2rem; display:block; line-height:1;">${res.numeral}</strong><small style="font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase;">${res.sign.nahuatl}</small></div>`;
+    fallbackEl.classList.remove("hidden");
+    imgEl.classList.add("hidden");
+
+    imgEl.onload = () => {
+      imgEl.classList.remove("hidden");
+      fallbackEl.classList.add("hidden");
+    };
+    imgEl.onerror = () => {
+      imgEl.classList.add("hidden");
+      fallbackEl.classList.remove("hidden");
+    };
+    imgEl.alt = `${res.sign.nahuatl} (${signLabel})`;
+    imgEl.src = `img/signos/${res.sign.slug}.png`;
+
     document.getElementById("tonal-corr-label").textContent = res.corrLabel.toUpperCase();
     document.getElementById("tonal-name").textContent = `${res.numeral} ${res.sign.nahuatl} (${signLabel})`;
     document.getElementById("tonal-meaning").textContent = signDesc;
     document.getElementById("tonal-trecena").textContent = `Trecena: 1 ${res.trecenaSign.nahuatl} (${trecenaLabel})`;
 
-    const waMsg = state.lang === "es"
-      ? "Hola, me gustaría recibir más información sobre los recorridos de Hosts around Oaxaca."
-      : "Hello, I would like more information about the Hosts around Oaxaca tours.";
-    document.getElementById("tonal-whatsapp-cta").href = whatsappLink(waMsg);
-
     document.getElementById("tonal-result").classList.remove("hidden");
   });
 
-  document.getElementById("download-tonal-ics").addEventListener("click", () => {
-    if (!state.lastTonalDate) return;
-    downloadIcsEvent(state.lastTonalDate.title, state.lastTonalDate.desc, state.lastTonalDate.dateObj);
+  document.getElementById("tonal-view-tours-btn").addEventListener("click", () => {
+    showView("view-catalog");
+    renderCatalog();
   });
 
-  document.getElementById("dock-play-pause").addEventListener("click", () => state.isPlaying ? stopAudio() : triggerStopAudio(state.activeStopIndex, false));
-  document.getElementById("dock-prev").addEventListener("click", () => { if (state.activeStopIndex > 0) triggerStopAudio(state.activeStopIndex - 1, false); });
+  document.getElementById("dock-play-pause").addEventListener("click", () => {
+    state.isPlaying ? stopAudio() : triggerStopAudio(state.activeStopIndex, false);
+  });
+  document.getElementById("dock-prev").addEventListener("click", () => {
+    if (state.activeStopIndex > 0) triggerStopAudio(state.activeStopIndex - 1, false);
+  });
   document.getElementById("dock-next").addEventListener("click", () => {
     const route = ROUTES.find((r) => r.id === state.activeRouteId);
     if (route && state.activeStopIndex < route.stops.length - 1) triggerStopAudio(state.activeStopIndex + 1, false);
   });
 
-  document.getElementById("close-modal-btn").addEventListener("click", () => document.getElementById("unlock-modal").classList.add("hidden"));
+  document.getElementById("close-modal-btn").addEventListener("click", () => {
+    document.getElementById("unlock-modal").classList.add("hidden");
+  });
   document.querySelectorAll(".tab-btn").forEach((tab) => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach((tBtn) => tBtn.classList.remove("active"));
