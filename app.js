@@ -438,7 +438,9 @@ function applyTranslations() {
   document.getElementById("toggle-lang-btn").textContent = state.lang === "es" ? "EN" : "ES";
   document.getElementById("menu-spotify-podcast").href = APP_CONFIG.spotifyPodcastUrl;
   document.getElementById("menu-spotify-playlist").href = APP_CONFIG.spotifyPlaylistUrl;
-  document.getElementById("menu-whatsapp-cta").href = whatsappLink("Tengo un problema / Necesito ayuda");
+  const waMenu = document.getElementById("menu-whatsapp-cta");
+waMenu.href = whatsappLink("Tengo un problema / Necesito ayuda");
+waMenu.innerHTML = `${WHATSAPP_SVG} <span>${t("menuContact")}</span>`;
 }
 
 function showView(viewId) {
