@@ -142,6 +142,54 @@
     }
     .field textarea { min-height: 70px; resize: vertical; }
 
+    /* Selector visual de portada */
+    .cover-box {
+      border: 1px solid var(--borde);
+      background: var(--pergamino);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 8px 0 14px;
+    }
+
+    .cover-mode-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cover-preview {
+      height: 110px;
+      border-radius: 12px;
+      border: 1px solid var(--borde);
+      background: var(--cochinilla);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .swatch-chip {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--borde);
+      cursor: pointer;
+    }
+
     /* Botones */
     .btn {
       display: inline-flex;
@@ -157,7 +205,6 @@
     }
     .btn-primary { background: var(--cochinilla); color: #fff; }
     .btn-secondary { background: var(--pergamino); color: var(--tinta); border: 1px solid var(--borde); }
-    .btn-anil { background: var(--anil); color: #fff; }
     .btn-danger { background: var(--rojo); color: #fff; }
     .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -308,9 +355,47 @@
                 <label>Precio USD</label>
                 <input type="number" id="r-price-usd" value="0" />
               </div>
-              <div class="field">
-                <label>URL Portada (opcional)</label>
-                <input type="text" id="r-cover-url" placeholder="img/portada.jpg" />
+            </div>
+
+            <!-- Selector de Portada: Color o Imagen -->
+            <div class="cover-box">
+              <label style="font-size:0.78rem; font-weight:700; color:var(--tinta-suave); display:block; margin-bottom:8px;">Portada del recorrido</label>
+              <div class="cover-mode-row">
+                <button type="button" id="cover-mode-color" class="btn btn-primary btn-sm">Color sólido</button>
+                <button type="button" id="cover-mode-image" class="btn btn-secondary btn-sm">Subir imagen</button>
+              </div>
+
+              <div id="cover-color-panel">
+                <div class="swatch-row">
+                  <button type="button" class="swatch-chip" style="background:#5E0B2E;" data-color="#5E0B2E" title="Grana cochinilla"></button>
+                  <button type="button" class="swatch-chip" style="background:#1D3557;" data-color="#1D3557" title="Azul añil"></button>
+                  <button type="button" class="swatch-chip" style="background:#A33638;" data-color="#A33638" title="Rojo mural"></button>
+                  <button type="button" class="swatch-chip" style="background:#1E7E4E;" data-color="#1E7E4E" title="Verde jade"></button>
+                  <input type="color" id="r-cover-color" value="#5E0B2E" style="width:40px; height:32px; border:none; background:none; cursor:pointer;" />
+                  <span id="cover-color-hex" style="font-size:0.8rem; color:var(--tinta-suave);">#5E0B2E</span>
+                </div>
+              </div>
+
+              <div id="cover-image-panel" class="hidden">
+                <input type="file" id="r-cover-file" accept="image/*" style="font-size:0.82rem;" />
+                <p style="font-size:0.74rem; color:var(--tinta-suave); margin-top:4px;">Selecciona una foto desde tu dispositivo para usarla como portada.</p>
+              </div>
+
+              <div id="cover-preview" class="cover-preview">Vista previa de portada</div>
+              <input type="hidden" id="r-cover-url" value="#5E0B2E" />
+            </div>
+
+            <!-- Selectores rápidos: Transporte, Cortesías y Personalización -->
+            <div class="form-grid">
+              <div class="field full">
+                <label>Transporte (selector rápido)</label>
+                <select id="preset-transport">
+                  <option value="">Selecciona una opción o escribe abajo...</option>
+                  <option value="privado">Transporte privado desde y hacia tu hotel</option>
+                  <option value="caminata">Recorrido a pie (sin transporte)</option>
+                  <option value="compartido">Transporte compartido / van turística</option>
+                  <option value="custom">Personalizado...</option>
+                </select>
               </div>
               <div class="field">
                 <label>Transporte (ES)</label>
@@ -320,6 +405,17 @@
                 <label>Transporte (EN)</label>
                 <input type="text" id="r-transport-en" />
               </div>
+
+              <div class="field full">
+                <label>Cortesías digitales (selector rápido)</label>
+                <select id="preset-courtesy">
+                  <option value="">Selecciona una opción o escribe abajo...</option>
+                  <option value="completo">Guía interactiva, podcast del recorrido y PDF histórico</option>
+                  <option value="audio">Solo audioguía y mapa GPS</option>
+                  <option value="pdf">Audioguía + PDF con mapas antiguos</option>
+                  <option value="custom">Personalizado...</option>
+                </select>
+              </div>
               <div class="field">
                 <label>Cortesías (ES)</label>
                 <input type="text" id="r-courtesy-es" />
@@ -327,6 +423,17 @@
               <div class="field">
                 <label>Cortesías (EN)</label>
                 <input type="text" id="r-courtesy-en" />
+              </div>
+
+              <div class="field full">
+                <label>Personalización (selector rápido)</label>
+                <select id="preset-custom">
+                  <option value="">Selecciona una opción o escribe abajo...</option>
+                  <option value="flexible">Horarios, paradas y ritmo se adaptan a tus intereses</option>
+                  <option value="fijo">Itinerario y horarios fijos</option>
+                  <option value="ritmo">Ritmo libre (autogestivo con GPS)</option>
+                  <option value="custom">Personalizado...</option>
+                </select>
               </div>
               <div class="field">
                 <label>Personalización (ES)</label>
@@ -337,6 +444,7 @@
                 <input type="text" id="r-custom-en" />
               </div>
             </div>
+
             <div class="btn-row">
               <button type="submit" class="btn btn-primary">Guardar Ruta</button>
               <button type="button" id="route-reset-btn" class="btn btn-secondary">Limpiar</button>
@@ -483,6 +591,25 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxcMwxHXitdqj5Mwc0IfWnZyHpoKpM6yC7BBtZCo_I2eRDF39xtxMlqcZh-d40tuqv-/exec";
 
+    /* Opciones predefinidas para los selectores rápidos */
+    const PRESETS = {
+      transport: {
+        privado: { es: "Incluye transporte privado desde y hacia tu hotel", en: "Includes private transportation to and from your hotel" },
+        caminata: { es: "Recorrido a pie (no requiere transporte)", en: "Walking tour (no transportation needed)" },
+        compartido: { es: "Transporte compartido en van turística", en: "Shared transportation in a tour van" }
+      },
+      courtesy: {
+        completo: { es: "Guía interactiva de la ciudad, podcast del recorrido y PDF con mapas e imágenes del Oaxaca antiguo", en: "Interactive city guide, tour podcast, and PDF with maps and images of ancient Oaxaca" },
+        audio: { es: "Audioguía y mapa GPS interactivo", en: "Audio guide and interactive GPS map" },
+        pdf: { es: "Audioguía + PDF con mapas históricos", en: "Audio guide + PDF with historical maps" }
+      },
+      custom: {
+        flexible: { es: "Horarios, paradas y ritmo se adaptan a tus intereses", en: "Schedules, stops, and pace adapt to your interests" },
+        fijo: { es: "Itinerario y horarios fijos", en: "Fixed itinerary and schedule" },
+        ritmo: { es: "Ritmo libre (autogestivo con GPS)", en: "Self-paced (guided automatically by GPS)" }
+      }
+    };
+
     const adminState = {
       pin: sessionStorage.getItem("hao_admin_pin") || "",
       rutas: [],
@@ -510,9 +637,7 @@
 
     async function loadAdminData() {
       const data = await apiPost("getAdminData");
-      if (!data.ok) {
-        throw new Error(data.error || "No se pudieron cargar los datos.");
-      }
+      if (!data.ok) throw new Error(data.error || "No se pudieron cargar los datos.");
       adminState.rutas = data.rutas || [];
       adminState.paradas = data.paradas || [];
       adminState.codigos = data.codigos || [];
@@ -524,6 +649,32 @@
       renderRoutesList();
       renderStopsList();
       renderCodesList();
+    }
+
+    /* Selector de portada: color o imagen */
+    function setCoverMode(mode) {
+      const isColor = mode === "color";
+      document.getElementById("cover-color-panel").classList.toggle("hidden", !isColor);
+      document.getElementById("cover-image-panel").classList.toggle("hidden", isColor);
+      document.getElementById("cover-mode-color").className = `btn btn-sm ${isColor ? "btn-primary" : "btn-secondary"}`;
+      document.getElementById("cover-mode-image").className = `btn btn-sm ${!isColor ? "btn-primary" : "btn-secondary"}`;
+    }
+
+    function applyCoverPreview(value) {
+      const preview = document.getElementById("cover-preview");
+      document.getElementById("r-cover-url").value = value || "#5E0B2E";
+      if (!value || value.startsWith("#")) {
+        const hex = value || "#5E0B2E";
+        preview.style.backgroundImage = "none";
+        preview.style.backgroundColor = hex;
+        document.getElementById("r-cover-color").value = hex;
+        document.getElementById("cover-color-hex").textContent = hex.toUpperCase();
+        setCoverMode("color");
+      } else {
+        preview.style.backgroundColor = "#5E0B2E";
+        preview.style.backgroundImage = `url("${value}")`;
+        setCoverMode("image");
+      }
     }
 
     function populateRouteSelects() {
@@ -586,7 +737,7 @@
           document.getElementById("r-duration").value = r.duration || "";
           document.getElementById("r-price-mxn").value = r.price_mxn || 0;
           document.getElementById("r-price-usd").value = r.price_usd || 0;
-          document.getElementById("r-cover-url").value = r.cover_url || "";
+          applyCoverPreview(r.cover_url || "#5E0B2E");
           document.getElementById("r-transport-es").value = r.transport_es || "";
           document.getElementById("r-transport-en").value = r.transport_en || "";
           document.getElementById("r-courtesy-es").value = r.courtesy_es || "";
@@ -612,7 +763,6 @@
         setTimeout(() => adminState.map.invalidateSize(), 120);
         return;
       }
-      // Centrado por defecto en Cuernavaca para facilitar pruebas locales
       adminState.map = L.map("picker-map").setView([18.9218, -99.2342], 14);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(adminState.map);
       adminState.map.on("click", (e) => {
@@ -727,7 +877,47 @@
       });
     }
 
-    /* Eventos */
+    /* Eventos de portada */
+    document.getElementById("cover-mode-color").addEventListener("click", () => {
+      setCoverMode("color");
+      applyCoverPreview(document.getElementById("r-cover-color").value);
+    });
+    document.getElementById("cover-mode-image").addEventListener("click", () => setCoverMode("image"));
+
+    document.querySelectorAll(".swatch-chip").forEach((chip) => {
+      chip.addEventListener("click", () => applyCoverPreview(chip.dataset.color));
+    });
+    document.getElementById("r-cover-color").addEventListener("input", (e) => applyCoverPreview(e.target.value));
+
+    document.getElementById("r-cover-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => applyCoverPreview(ev.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    /* Eventos de selectores rápidos */
+    document.getElementById("preset-transport").addEventListener("change", (e) => {
+      const p = PRESETS.transport[e.target.value];
+      if (!p) return;
+      document.getElementById("r-transport-es").value = p.es;
+      document.getElementById("r-transport-en").value = p.en;
+    });
+    document.getElementById("preset-courtesy").addEventListener("change", (e) => {
+      const p = PRESETS.courtesy[e.target.value];
+      if (!p) return;
+      document.getElementById("r-courtesy-es").value = p.es;
+      document.getElementById("r-courtesy-en").value = p.en;
+    });
+    document.getElementById("preset-custom").addEventListener("change", (e) => {
+      const p = PRESETS.custom[e.target.value];
+      if (!p) return;
+      document.getElementById("r-custom-es").value = p.es;
+      document.getElementById("r-custom-en").value = p.en;
+    });
+
+    /* Eventos de autenticación y navegación */
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pin = document.getElementById("pin-input").value.trim();
@@ -770,6 +960,7 @@
 
     document.getElementById("filter-stops-route").addEventListener("change", renderStopsList);
 
+    /* Guardado de formularios */
     document.getElementById("route-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = {
@@ -796,6 +987,7 @@
       if (res.ok) {
         showToast("Ruta guardada");
         document.getElementById("route-form").reset();
+        applyCoverPreview("#5E0B2E");
         document.getElementById("route-form-title").textContent = "Nueva Ruta";
         await loadAdminData();
       } else {
@@ -805,6 +997,7 @@
 
     document.getElementById("route-reset-btn").addEventListener("click", () => {
       document.getElementById("route-form").reset();
+      applyCoverPreview("#5E0B2E");
       document.getElementById("route-form-title").textContent = "Nueva Ruta";
     });
 
