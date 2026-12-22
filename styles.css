@@ -330,12 +330,15 @@ body.dock-open {
 }
 
 .route-cover {
-  background: var(--cochinilla); /* Color sólido editorial en lugar de degradado */
+  background:
+    radial-gradient(circle at 85% 20%, rgba(245, 239, 230, 0.14) 0%, transparent 45%),
+    linear-gradient(135deg, #6E1039 0%, #4A0724 100%);
   color: #fff;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  position: relative;
 }
 
 .route-tags {
