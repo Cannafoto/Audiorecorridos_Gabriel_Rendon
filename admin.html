@@ -305,7 +305,7 @@
       <section id="tab-rutas">
         <div class="card">
           <h2 id="route-form-title">Nueva Ruta</h2>
-          <p class="card-sub">Usa el estado <strong>borrador</strong> para tus pruebas en Cuernavaca antes de publicarlas.</p>
+          <p class="card-sub">Usa el estado <strong>borrador</strong> para tus pruebas antes de publicarlas al público.</p>
           <form id="route-form">
             <div class="form-grid">
               <div class="field">
@@ -479,7 +479,7 @@
               </div>
               <div class="field">
                 <label>Radio geovalla (metros)</label>
-                <input type="number" id="s-radio" value="120" min="20" required />
+                <input type="number" id="s-radio" value="25" min="5" required />
               </div>
               <div class="field">
                 <label>Latitud</label>
@@ -511,12 +511,16 @@
                 <textarea id="s-desc-en"></textarea>
               </div>
               <div class="field">
-                <label>URL Audio (ES)</label>
-                <input type="text" id="s-audio-es" placeholder="audio/parada-1-es.mp3" />
+                <label>Audio (ES) — MP3 o M4A</label>
+                <input type="file" id="s-audio-es-file" accept="audio/*" />
+                <input type="hidden" id="s-audio-es" />
+                <small id="s-audio-es-label" style="font-size:0.74rem; color:var(--tinta-suave);">Sin audio seleccionado</small>
               </div>
               <div class="field">
-                <label>URL Audio (EN)</label>
-                <input type="text" id="s-audio-en" placeholder="audio/parada-1-en.mp3" />
+                <label>Audio (EN) — MP3 o M4A</label>
+                <input type="file" id="s-audio-en-file" accept="audio/*" />
+                <input type="hidden" id="s-audio-en" />
+                <small id="s-audio-en-label" style="font-size:0.74rem; color:var(--tinta-suave);">No audio selected</small>
               </div>
             </div>
             <div class="btn-row">
@@ -591,7 +595,6 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxcMwxHXitdqj5Mwc0IfWnZyHpoKpM6yC7BBtZCo_I2eRDF39xtxMlqcZh-d40tuqv-/exec";
 
-    /* Opciones predefinidas para los selectores rápidos */
     const PRESETS = {
       transport: {
         privado: { es: "Incluye transporte privado desde y hacia tu hotel", en: "Includes private transportation to and from your hotel" },
@@ -651,7 +654,6 @@
       renderCodesList();
     }
 
-    /* Selector de portada: color o imagen */
     function setCoverMode(mode) {
       const isColor = mode === "color";
       document.getElementById("cover-color-panel").classList.toggle("hidden", !isColor);
@@ -682,9 +684,7 @@
       selects.forEach((id) => {
         const sel = document.getElementById(id);
         const prev = sel.value;
-        sel.innerHTML = id === "filter-stops-route"
-          ? `<option value="">Todas las rutas</option>`
-          : `<option value="">Selecciona una ruta</option>`;
+        sel.innerHTML = `<option value="">Selecciona una ruta</option>`;
         adminState.rutas.forEach((r) => {
           const opt = document.createElement("option");
           opt.value = r.id;
@@ -786,12 +786,17 @@
       const list = document.getElementById("stops-list");
       list.innerHTML = "";
 
+      if (!filterRoute) {
+        list.innerHTML = `<p style="color:var(--tinta-suave); font-size:0.86rem;">Selecciona una ruta arriba para ver y editar sus paradas.</p>`;
+        return;
+      }
+
       const filtered = adminState.paradas
-        .filter((p) => !filterRoute || String(p.route_id) === filterRoute)
+        .filter((p) => String(p.route_id) === filterRoute)
         .sort((a, b) => Number(a.orden || 0) - Number(b.orden || 0));
 
       if (!filtered.length) {
-        list.innerHTML = `<p style="color:var(--tinta-suave); font-size:0.86rem;">No hay paradas para mostrar.</p>`;
+        list.innerHTML = `<p style="color:var(--tinta-suave); font-size:0.86rem;">Esta ruta aún no tiene paradas registradas.</p>`;
         return;
       }
 
@@ -801,7 +806,7 @@
         item.innerHTML = `
           <div class="item-main">
             <strong>#${p.orden || 1} — ${p.name_es || p.id}</strong>
-            <div class="item-meta">Ruta: ${p.route_id} • (${p.lat}, ${p.lng}) • Radio: ${p.radio_m || 120} m</div>
+            <div class="item-meta">(${p.lat}, ${p.lng}) • Radio: ${p.radio_m || 25} m</div>
           </div>
           <div class="btn-row" style="margin-top:0;">
             <button class="btn btn-secondary btn-sm" data-edit-stop="${p.id}">Editar</button>
@@ -819,7 +824,7 @@
           document.getElementById("s-route-id").value = p.route_id || "";
           document.getElementById("s-id").value = p.id || "";
           document.getElementById("s-orden").value = p.orden || 1;
-          document.getElementById("s-radio").value = p.radio_m || 120;
+          document.getElementById("s-radio").value = p.radio_m || 25;
           document.getElementById("s-lat").value = p.lat || "";
           document.getElementById("s-lng").value = p.lng || "";
           document.getElementById("s-name-es").value = p.name_es || "";
@@ -828,6 +833,8 @@
           document.getElementById("s-desc-en").value = p.desc_en || "";
           document.getElementById("s-audio-es").value = p.audio_es || "";
           document.getElementById("s-audio-en").value = p.audio_en || "";
+          document.getElementById("s-audio-es-label").textContent = p.audio_es ? `Actual: ${p.audio_es}` : "Sin audio seleccionado";
+          document.getElementById("s-audio-en-label").textContent = p.audio_en ? `Current: ${p.audio_en}` : "No audio selected";
           if (p.lat && p.lng) setMapMarker(Number(p.lat), Number(p.lng));
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
@@ -895,6 +902,16 @@
       const reader = new FileReader();
       reader.onload = (ev) => applyCoverPreview(ev.target.result);
       reader.readAsDataURL(file);
+    });
+
+    /* Eventos de selectores de audio */
+    document.getElementById("s-audio-es-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      document.getElementById("s-audio-es-label").textContent = f ? `Listo para subir: ${f.name}` : "Sin audio seleccionado";
+    });
+    document.getElementById("s-audio-en-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      document.getElementById("s-audio-en-label").textContent = f ? `Ready to upload: ${f.name}` : "No audio selected";
     });
 
     /* Eventos de selectores rápidos */
@@ -1007,7 +1024,7 @@
         id: document.getElementById("s-id").value.trim(),
         route_id: document.getElementById("s-route-id").value,
         orden: Number(document.getElementById("s-orden").value || 1),
-        radio_m: Number(document.getElementById("s-radio").value || 120),
+        radio_m: Number(document.getElementById("s-radio").value || 25),
         lat: Number(document.getElementById("s-lat").value),
         lng: Number(document.getElementById("s-lng").value),
         name_es: document.getElementById("s-name-es").value.trim(),
@@ -1021,6 +1038,8 @@
       if (res.ok) {
         showToast("Parada guardada");
         document.getElementById("stop-form").reset();
+        document.getElementById("s-audio-es-label").textContent = "Sin audio seleccionado";
+        document.getElementById("s-audio-en-label").textContent = "No audio selected";
         document.getElementById("stop-form-title").textContent = "Nueva Parada";
         await loadAdminData();
       } else {
@@ -1030,6 +1049,8 @@
 
     document.getElementById("stop-reset-btn").addEventListener("click", () => {
       document.getElementById("stop-form").reset();
+      document.getElementById("s-audio-es-label").textContent = "Sin audio seleccionado";
+      document.getElementById("s-audio-en-label").textContent = "No audio selected";
       document.getElementById("stop-form-title").textContent = "Nueva Parada";
     });
 
@@ -1057,7 +1078,6 @@
       document.getElementById("code-form").reset();
     });
 
-    // Restaurar sesión si el PIN ya está guardado en la pestaña
     if (adminState.pin) {
       loadAdminData()
         .then(() => {
