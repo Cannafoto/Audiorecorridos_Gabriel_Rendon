@@ -378,7 +378,7 @@
 
               <div id="cover-image-panel" class="hidden">
                 <input type="file" id="r-cover-file" accept="image/*" style="font-size:0.82rem;" />
-                <p style="font-size:0.74rem; color:var(--tinta-suave); margin-top:4px;">Selecciona una foto desde tu dispositivo para usarla como portada.</p>
+                <p style="font-size:0.74rem; color:var(--tinta-suave); margin-top:4px;">Selecciona una foto desde tu dispositivo; se subirá automáticamente a GitHub al guardar.</p>
               </div>
 
               <div id="cover-preview" class="cover-preview">Vista previa de portada</div>
@@ -636,6 +636,25 @@
         body: JSON.stringify({ action, pin: adminState.pin, payload })
       });
       return res.json();
+    }
+
+    /* Convierte un archivo (imagen o audio) a Base64 limpio y lo sube a GitHub */
+    async function uploadFileToRepo(file, targetPath) {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const res = await apiPost("uploadFile", {
+        path: targetPath,
+        base64,
+        message: `Subido desde Panel Admin: ${targetPath}`
+      });
+
+      if (!res.ok) throw new Error(res.error || "No se pudo subir el archivo a GitHub.");
+      return res.result.path;
     }
 
     async function loadAdminData() {
@@ -900,7 +919,10 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => applyCoverPreview(ev.target.result);
+      reader.onload = (ev) => {
+        const preview = document.getElementById("cover-preview");
+        preview.style.backgroundImage = `url("${ev.target.result}")`;
+      };
       reader.readAsDataURL(file);
     });
 
@@ -977,38 +999,52 @@
 
     document.getElementById("filter-stops-route").addEventListener("change", renderStopsList);
 
-    /* Guardado de formularios */
+    /* Guardado de Ruta (sube portada a GitHub si se eligió archivo) */
     document.getElementById("route-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const payload = {
-        id: document.getElementById("r-id").value.trim(),
-        estado: document.getElementById("r-estado").value,
-        title_es: document.getElementById("r-title-es").value.trim(),
-        title_en: document.getElementById("r-title-en").value.trim(),
-        subtitle_es: document.getElementById("r-subtitle-es").value.trim(),
-        subtitle_en: document.getElementById("r-subtitle-en").value.trim(),
-        desc_es: document.getElementById("r-desc-es").value.trim(),
-        desc_en: document.getElementById("r-desc-en").value.trim(),
-        duration: document.getElementById("r-duration").value.trim(),
-        price_mxn: Number(document.getElementById("r-price-mxn").value || 0),
-        price_usd: Number(document.getElementById("r-price-usd").value || 0),
-        cover_url: document.getElementById("r-cover-url").value.trim(),
-        transport_es: document.getElementById("r-transport-es").value.trim(),
-        transport_en: document.getElementById("r-transport-en").value.trim(),
-        courtesy_es: document.getElementById("r-courtesy-es").value.trim(),
-        courtesy_en: document.getElementById("r-courtesy-en").value.trim(),
-        custom_es: document.getElementById("r-custom-es").value.trim(),
-        custom_en: document.getElementById("r-custom-en").value.trim()
-      };
-      const res = await apiPost("saveRoute", payload);
-      if (res.ok) {
-        showToast("Ruta guardada");
-        document.getElementById("route-form").reset();
-        applyCoverPreview("#5E0B2E");
-        document.getElementById("route-form-title").textContent = "Nueva Ruta";
-        await loadAdminData();
-      } else {
-        showToast(res.error || "Error al guardar ruta", "error");
+      try {
+        const routeId = document.getElementById("r-id").value.trim();
+        const coverFile = document.getElementById("r-cover-file").files[0];
+        let coverUrl = document.getElementById("r-cover-url").value.trim();
+
+        if (coverFile) {
+          showToast("Subiendo portada a GitHub...");
+          const ext = (coverFile.name.split(".").pop() || "jpg").toLowerCase();
+          coverUrl = await uploadFileToRepo(coverFile, `img/portadas/${routeId}.${ext}`);
+        }
+
+        const payload = {
+          id: routeId,
+          estado: document.getElementById("r-estado").value,
+          title_es: document.getElementById("r-title-es").value.trim(),
+          title_en: document.getElementById("r-title-en").value.trim(),
+          subtitle_es: document.getElementById("r-subtitle-es").value.trim(),
+          subtitle_en: document.getElementById("r-subtitle-en").value.trim(),
+          desc_es: document.getElementById("r-desc-es").value.trim(),
+          desc_en: document.getElementById("r-desc-en").value.trim(),
+          duration: document.getElementById("r-duration").value.trim(),
+          price_mxn: Number(document.getElementById("r-price-mxn").value || 0),
+          price_usd: Number(document.getElementById("r-price-usd").value || 0),
+          cover_url: coverUrl,
+          transport_es: document.getElementById("r-transport-es").value.trim(),
+          transport_en: document.getElementById("r-transport-en").value.trim(),
+          courtesy_es: document.getElementById("r-courtesy-es").value.trim(),
+          courtesy_en: document.getElementById("r-courtesy-en").value.trim(),
+          custom_es: document.getElementById("r-custom-es").value.trim(),
+          custom_en: document.getElementById("r-custom-en").value.trim()
+        };
+        const res = await apiPost("saveRoute", payload);
+        if (res.ok) {
+          showToast("Ruta guardada");
+          document.getElementById("route-form").reset();
+          applyCoverPreview("#5E0B2E");
+          document.getElementById("route-form-title").textContent = "Nueva Ruta";
+          await loadAdminData();
+        } else {
+          showToast(res.error || "Error al guardar ruta", "error");
+        }
+      } catch (err) {
+        showToast(err.message, "error");
       }
     });
 
@@ -1018,32 +1054,55 @@
       document.getElementById("route-form-title").textContent = "Nueva Ruta";
     });
 
+    /* Guardado de Parada (sube audios ES/EN a GitHub si se eligieron archivos) */
     document.getElementById("stop-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const payload = {
-        id: document.getElementById("s-id").value.trim(),
-        route_id: document.getElementById("s-route-id").value,
-        orden: Number(document.getElementById("s-orden").value || 1),
-        radio_m: Number(document.getElementById("s-radio").value || 25),
-        lat: Number(document.getElementById("s-lat").value),
-        lng: Number(document.getElementById("s-lng").value),
-        name_es: document.getElementById("s-name-es").value.trim(),
-        name_en: document.getElementById("s-name-en").value.trim(),
-        desc_es: document.getElementById("s-desc-es").value.trim(),
-        desc_en: document.getElementById("s-desc-en").value.trim(),
-        audio_es: document.getElementById("s-audio-es").value.trim(),
-        audio_en: document.getElementById("s-audio-en").value.trim()
-      };
-      const res = await apiPost("saveStop", payload);
-      if (res.ok) {
-        showToast("Parada guardada");
-        document.getElementById("stop-form").reset();
-        document.getElementById("s-audio-es-label").textContent = "Sin audio seleccionado";
-        document.getElementById("s-audio-en-label").textContent = "No audio selected";
-        document.getElementById("stop-form-title").textContent = "Nueva Parada";
-        await loadAdminData();
-      } else {
-        showToast(res.error || "Error al guardar parada", "error");
+      try {
+        const stopRouteId = document.getElementById("s-route-id").value;
+        const stopId = document.getElementById("s-id").value.trim();
+        const audioEsFile = document.getElementById("s-audio-es-file").files[0];
+        const audioEnFile = document.getElementById("s-audio-en-file").files[0];
+        let audioEsUrl = document.getElementById("s-audio-es").value.trim();
+        let audioEnUrl = document.getElementById("s-audio-en").value.trim();
+
+        if (audioEsFile) {
+          showToast("Subiendo audio ES a GitHub...");
+          const ext = (audioEsFile.name.split(".").pop() || "mp3").toLowerCase();
+          audioEsUrl = await uploadFileToRepo(audioEsFile, `audio/${stopRouteId}/${stopId}-es.${ext}`);
+        }
+        if (audioEnFile) {
+          showToast("Subiendo audio EN a GitHub...");
+          const ext = (audioEnFile.name.split(".").pop() || "mp3").toLowerCase();
+          audioEnUrl = await uploadFileToRepo(audioEnFile, `audio/${stopRouteId}/${stopId}-en.${ext}`);
+        }
+
+        const payload = {
+          id: stopId,
+          route_id: stopRouteId,
+          orden: Number(document.getElementById("s-orden").value || 1),
+          radio_m: Number(document.getElementById("s-radio").value || 25),
+          lat: Number(document.getElementById("s-lat").value),
+          lng: Number(document.getElementById("s-lng").value),
+          name_es: document.getElementById("s-name-es").value.trim(),
+          name_en: document.getElementById("s-name-en").value.trim(),
+          desc_es: document.getElementById("s-desc-es").value.trim(),
+          desc_en: document.getElementById("s-desc-en").value.trim(),
+          audio_es: audioEsUrl,
+          audio_en: audioEnUrl
+        };
+        const res = await apiPost("saveStop", payload);
+        if (res.ok) {
+          showToast("Parada guardada");
+          document.getElementById("stop-form").reset();
+          document.getElementById("s-audio-es-label").textContent = "Sin audio seleccionado";
+          document.getElementById("s-audio-en-label").textContent = "No audio selected";
+          document.getElementById("stop-form-title").textContent = "Nueva Parada";
+          await loadAdminData();
+        } else {
+          showToast(res.error || "Error al guardar parada", "error");
+        }
+      } catch (err) {
+        showToast(err.message, "error");
       }
     });
 
@@ -1054,6 +1113,7 @@
       document.getElementById("stop-form-title").textContent = "Nueva Parada";
     });
 
+    /* Guardado de Códigos */
     document.getElementById("code-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = {
