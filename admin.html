@@ -3,1149 +3,757 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administrativo — Hosts around Oaxaca</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <title>Panel Admin — Hosts around Oaxaca</title>
   <style>
     :root {
-      --pergamino: #F5EFE6;
-      --pergamino-card: #FFFDF9;
-      --cochinilla: #5E0B2E;
+      --grana: #5E0B2E;
+      --grana-dark: #3F061E;
       --anil: #1D3557;
+      --pergamino: #F5EFE6;
+      --papel: #FFFDF9;
+      --borde: #E2D6C5;
+      --tinta: #24191B;
+      --tinta-suave: #5D4A4E;
       --verde: #1E7E4E;
       --rojo: #A33638;
-      --tinta: #241914;
-      --tinta-suave: #5C4E46;
-      --borde: #DFD3C3;
-      --shadow: 0 8px 24px rgba(36, 25, 20, 0.08);
-      --font-display: "Cormorant Garamond", Georgia, serif;
-      --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: var(--font-body);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--pergamino);
       color: var(--tinta);
-      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: var(--grana);
+      color: var(--pergamino);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
+    }
+
+    header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--papel);
+      color: var(--tinta);
+      border: 1px solid var(--borde);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .tab-btn.active {
+      background: var(--grana);
+      color: var(--pergamino);
+      border-color: var(--grana);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(36, 25, 27, 0.05);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: var(--grana);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--tinta-suave);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.92rem;
+      color: var(--tinta);
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--grana);
+      color: var(--pergamino);
+    }
+
+    .btn-primary:hover { background: var(--grana-dark); }
+
+    .btn-secondary {
+      background: var(--anil);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--verde);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--borde);
+      color: var(--tinta);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .route-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .route-item {
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .route-info h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .route-meta {
+      font-size: 0.8rem;
+      color: var(--tinta-suave);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-pub {
+      background: #DDF4E8;
+      color: var(--verde);
+    }
+
+    .badge-draft {
+      background: #F4E8D6;
+      color: #8A5A1A;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .status-ok { color: var(--verde); }
+    .status-err { color: var(--rojo); }
+
+    .debug-box {
+      margin-top: 12px;
+      background: #1C1917;
+      color: #F5EFE6;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      display: none;
     }
 
     .hidden { display: none !important; }
-
-    /* Pantalla de acceso */
-    .login-screen {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-
-    .login-card {
-      background: var(--pergamino-card);
-      border: 1px solid var(--borde);
-      border-radius: 22px;
-      padding: 36px 28px;
-      max-width: 380px;
-      width: 100%;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-
-    .login-logo { max-width: 185px; height: auto; margin-bottom: 14px; }
-    .login-card h1 { font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 6px; }
-    .login-card p { font-size: 0.86rem; color: var(--tinta-suave); margin-bottom: 20px; }
-
-    /* Encabezado */
-    .admin-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(245, 239, 230, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--borde);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .header-brand { display: flex; align-items: center; gap: 12px; }
-    .header-logo { height: 28px; width: auto; }
-    .header-badge {
-      background: var(--cochinilla);
-      color: #fff;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
-
-    /* Pestañas */
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .tab-btn {
-      background: var(--pergamino-card);
-      border: 1px solid var(--borde);
-      color: var(--tinta);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--cochinilla);
-      color: #fff;
-      border-color: var(--cochinilla);
-    }
-
-    /* Tarjetas y formularios */
-    .card {
-      background: var(--pergamino-card);
-      border: 1px solid var(--borde);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 { font-family: var(--font-display); font-size: 1.65rem; margin-bottom: 4px; }
-    .card-sub { font-size: 0.84rem; color: var(--tinta-suave); margin-bottom: 16px; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field.full { grid-column: 1 / -1; }
-    .field label { font-size: 0.78rem; font-weight: 600; color: var(--tinta-suave); }
-    .field input,
-    .field select,
-    .field textarea {
-      padding: 9px 12px;
-      border: 1px solid var(--borde);
-      border-radius: 10px;
-      background: #fff;
-      font-family: inherit;
-      font-size: 0.88rem;
-      color: var(--tinta);
-    }
-    .field textarea { min-height: 70px; resize: vertical; }
-
-    /* Selector visual de portada */
-    .cover-box {
-      border: 1px solid var(--borde);
-      background: var(--pergamino);
-      border-radius: 14px;
-      padding: 14px;
-      margin: 8px 0 14px;
-    }
-
-    .cover-mode-row {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .cover-preview {
-      height: 110px;
-      border-radius: 12px;
-      border: 1px solid var(--borde);
-      background: var(--cochinilla);
-      background-size: cover;
-      background-position: center;
-      display: flex;
-      align-items: flex-end;
-      padding: 10px 14px;
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-top: 10px;
-    }
-
-    .swatch-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .swatch-chip {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      box-shadow: 0 0 0 1px var(--borde);
-      cursor: pointer;
-    }
-
-    /* Botones */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--cochinilla); color: #fff; }
-    .btn-secondary { background: var(--pergamino); color: var(--tinta); border: 1px solid var(--borde); }
-    .btn-danger { background: var(--rojo); color: #fff; }
-    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-    /* Listas */
-    .list { display: grid; gap: 10px; margin-top: 12px; }
-    .list-item {
-      border: 1px solid var(--borde);
-      background: var(--pergamino);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .item-main strong { font-size: 0.96rem; display: block; }
-    .item-meta { font-size: 0.78rem; color: var(--tinta-suave); margin-top: 2px; }
-    .status-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-left: 6px;
-    }
-    .status-publicada { background: var(--verde); color: #fff; }
-    .status-borrador { background: var(--anil); color: #fff; }
-
-    /* Mapa selector de coordenadas */
-    .picker-map {
-      height: 260px;
-      border-radius: 14px;
-      border: 1px solid var(--borde);
-      overflow: hidden;
-      margin: 10px 0 14px;
-    }
-
-    /* Notificaciones */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--tinta);
-      color: #fff;
-      padding: 11px 18px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      z-index: 100;
-      box-shadow: var(--shadow);
-    }
-    .toast.error { background: var(--rojo); }
-    .toast.ok { background: var(--verde); }
   </style>
 </head>
 <body>
-
-  <!-- Pantalla de acceso con PIN -->
-  <section id="login-screen" class="login-screen">
-    <div class="login-card">
-      <img src="img/host-around-oaxaca-violeta.png" alt="Hosts around Oaxaca" class="login-logo" />
-      <h1>Panel Administrativo</h1>
-      <p>Ingresa tu PIN de administrador para gestionar rutas, paradas y códigos.</p>
-      <form id="login-form">
-        <div class="field" style="margin-bottom: 12px;">
-          <input type="password" id="pin-input" placeholder="PIN de acceso" required autocomplete="off" style="text-align:center; font-size:1.05rem;" />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
-      </form>
-      <p id="login-error" style="color:var(--rojo); margin-top:10px; font-weight:600; font-size:0.82rem;"></p>
+  <header>
+    <div>
+      <h1>Hosts around Oaxaca — Panel Admin</h1>
+      <span>Gestión de recorridos, paradas, códigos y archivos en GitHub</span>
     </div>
-  </section>
+    <button class="btn btn-outline btn-sm" style="color:#F5EFE6; border-color:rgba(245,239,230,0.4);" onclick="loadCatalog()">
+      ↻ Actualizar lista
+    </button>
+  </header>
 
-  <!-- Panel principal -->
-  <div id="admin-app" class="hidden">
-    <header class="admin-header">
-      <div class="header-brand">
-        <img src="img/host-around-oaxaca-violeta.png" alt="Hosts around Oaxaca" class="header-logo" />
-        <span class="header-badge">Admin</span>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button id="refresh-btn" class="btn btn-secondary btn-sm">↻ Actualizar</button>
-        <button id="logout-btn" class="btn btn-secondary btn-sm">Salir</button>
-      </div>
-    </header>
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-panel="panel-routes">Rutas (Publicar / Borrador)</button>
+      <button class="tab-btn" data-panel="panel-stops">Paradas</button>
+      <button class="tab-btn" data-panel="panel-codes">Códigos de acceso</button>
+      <button class="tab-btn" data-panel="panel-upload">Subir a GitHub</button>
+    </nav>
 
-    <main class="container">
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="rutas">Rutas</button>
-        <button class="tab-btn" data-tab="paradas">Paradas &amp; GPS</button>
-        <button class="tab-btn" data-tab="codigos">Códigos de Acceso</button>
-      </div>
-
-      <!-- TAB: RUTAS -->
-      <section id="tab-rutas">
-        <div class="card">
-          <h2 id="route-form-title">Nueva Ruta</h2>
-          <p class="card-sub">Usa el estado <strong>borrador</strong> para tus pruebas antes de publicarlas al público.</p>
-          <form id="route-form">
-            <div class="form-grid">
-              <div class="field">
-                <label>ID único (sin espacios)</label>
-                <input type="text" id="r-id" placeholder="prueba-cuernavaca" required />
-              </div>
-              <div class="field">
-                <label>Estado</label>
-                <select id="r-estado">
-                  <option value="borrador">Borrador (solo pruebas)</option>
-                  <option value="publicada">Publicada (visible al público)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Título (ES)</label>
-                <input type="text" id="r-title-es" required />
-              </div>
-              <div class="field">
-                <label>Título (EN)</label>
-                <input type="text" id="r-title-en" />
-              </div>
-              <div class="field">
-                <label>Subtítulo (ES)</label>
-                <input type="text" id="r-subtitle-es" />
-              </div>
-              <div class="field">
-                <label>Subtítulo (EN)</label>
-                <input type="text" id="r-subtitle-en" />
-              </div>
-              <div class="field full">
-                <label>Descripción (ES)</label>
-                <textarea id="r-desc-es"></textarea>
-              </div>
-              <div class="field full">
-                <label>Descripción (EN)</label>
-                <textarea id="r-desc-en"></textarea>
-              </div>
-              <div class="field">
-                <label>Duración</label>
-                <input type="text" id="r-duration" placeholder="2 horas / 2 hours" />
-              </div>
-              <div class="field">
-                <label>Precio MXN</label>
-                <input type="number" id="r-price-mxn" value="0" />
-              </div>
-              <div class="field">
-                <label>Precio USD</label>
-                <input type="number" id="r-price-usd" value="0" />
-              </div>
-            </div>
-
-            <!-- Selector de Portada: Color o Imagen -->
-            <div class="cover-box">
-              <label style="font-size:0.78rem; font-weight:700; color:var(--tinta-suave); display:block; margin-bottom:8px;">Portada del recorrido</label>
-              <div class="cover-mode-row">
-                <button type="button" id="cover-mode-color" class="btn btn-primary btn-sm">Color sólido</button>
-                <button type="button" id="cover-mode-image" class="btn btn-secondary btn-sm">Subir imagen</button>
-              </div>
-
-              <div id="cover-color-panel">
-                <div class="swatch-row">
-                  <button type="button" class="swatch-chip" style="background:#5E0B2E;" data-color="#5E0B2E" title="Grana cochinilla"></button>
-                  <button type="button" class="swatch-chip" style="background:#1D3557;" data-color="#1D3557" title="Azul añil"></button>
-                  <button type="button" class="swatch-chip" style="background:#A33638;" data-color="#A33638" title="Rojo mural"></button>
-                  <button type="button" class="swatch-chip" style="background:#1E7E4E;" data-color="#1E7E4E" title="Verde jade"></button>
-                  <input type="color" id="r-cover-color" value="#5E0B2E" style="width:40px; height:32px; border:none; background:none; cursor:pointer;" />
-                  <span id="cover-color-hex" style="font-size:0.8rem; color:var(--tinta-suave);">#5E0B2E</span>
-                </div>
-              </div>
-
-              <div id="cover-image-panel" class="hidden">
-                <input type="file" id="r-cover-file" accept="image/*" style="font-size:0.82rem;" />
-                <p style="font-size:0.74rem; color:var(--tinta-suave); margin-top:4px;">Selecciona una foto desde tu dispositivo; se subirá automáticamente a GitHub al guardar.</p>
-              </div>
-
-              <div id="cover-preview" class="cover-preview">Vista previa de portada</div>
-              <input type="hidden" id="r-cover-url" value="#5E0B2E" />
-            </div>
-
-            <!-- Selectores rápidos: Transporte, Cortesías y Personalización -->
-            <div class="form-grid">
-              <div class="field full">
-                <label>Transporte (selector rápido)</label>
-                <select id="preset-transport">
-                  <option value="">Selecciona una opción o escribe abajo...</option>
-                  <option value="privado">Transporte privado desde y hacia tu hotel</option>
-                  <option value="caminata">Recorrido a pie (sin transporte)</option>
-                  <option value="compartido">Transporte compartido / van turística</option>
-                  <option value="custom">Personalizado...</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Transporte (ES)</label>
-                <input type="text" id="r-transport-es" />
-              </div>
-              <div class="field">
-                <label>Transporte (EN)</label>
-                <input type="text" id="r-transport-en" />
-              </div>
-
-              <div class="field full">
-                <label>Cortesías digitales (selector rápido)</label>
-                <select id="preset-courtesy">
-                  <option value="">Selecciona una opción o escribe abajo...</option>
-                  <option value="completo">Guía interactiva, podcast del recorrido y PDF histórico</option>
-                  <option value="audio">Solo audioguía y mapa GPS</option>
-                  <option value="pdf">Audioguía + PDF con mapas antiguos</option>
-                  <option value="custom">Personalizado...</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Cortesías (ES)</label>
-                <input type="text" id="r-courtesy-es" />
-              </div>
-              <div class="field">
-                <label>Cortesías (EN)</label>
-                <input type="text" id="r-courtesy-en" />
-              </div>
-
-              <div class="field full">
-                <label>Personalización (selector rápido)</label>
-                <select id="preset-custom">
-                  <option value="">Selecciona una opción o escribe abajo...</option>
-                  <option value="flexible">Horarios, paradas y ritmo se adaptan a tus intereses</option>
-                  <option value="fijo">Itinerario y horarios fijos</option>
-                  <option value="ritmo">Ritmo libre (autogestivo con GPS)</option>
-                  <option value="custom">Personalizado...</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Personalización (ES)</label>
-                <input type="text" id="r-custom-es" />
-              </div>
-              <div class="field">
-                <label>Personalización (EN)</label>
-                <input type="text" id="r-custom-en" />
-              </div>
-            </div>
-
-            <div class="btn-row">
-              <button type="submit" class="btn btn-primary">Guardar Ruta</button>
-              <button type="button" id="route-reset-btn" class="btn btn-secondary">Limpiar</button>
-            </div>
-          </form>
+    <!-- 1. RUTAS -->
+    <section id="panel-routes" class="panel active">
+      <div class="card">
+        <h2>Recorridos registrados en Google Sheets</h2>
+        <div id="routes-list" class="route-list">
+          <p style="opacity:0.7;">Cargando recorridos...</p>
         </div>
+      </div>
 
-        <div class="card">
-          <h2>Rutas registradas</h2>
-          <div id="routes-list" class="list"></div>
-        </div>
-      </section>
-
-      <!-- TAB: PARADAS -->
-      <section id="tab-paradas" class="hidden">
-        <div class="card">
-          <h2 id="stop-form-title">Nueva Parada</h2>
-          <p class="card-sub">Haz clic en el mapa para fijar automáticamente la latitud y longitud de la parada.</p>
-          <form id="stop-form">
-            <div class="form-grid">
-              <div class="field">
-                <label>Ruta</label>
-                <select id="s-route-id" required></select>
-              </div>
-              <div class="field">
-                <label>ID único de parada</label>
-                <input type="text" id="s-id" placeholder="cuerna-1" required />
-              </div>
-              <div class="field">
-                <label>Orden</label>
-                <input type="number" id="s-orden" value="1" min="1" required />
-              </div>
-              <div class="field">
-                <label>Radio geovalla (metros)</label>
-                <input type="number" id="s-radio" value="25" min="5" required />
-              </div>
-              <div class="field">
-                <label>Latitud</label>
-                <input type="number" step="any" id="s-lat" placeholder="18.9218" required />
-              </div>
-              <div class="field">
-                <label>Longitud</label>
-                <input type="number" step="any" id="s-lng" placeholder="-99.2342" required />
-              </div>
+      <div class="card">
+        <h2 id="route-form-title">Crear / Editar Ruta</h2>
+        <form id="route-form">
+          <div class="grid-2">
+            <div>
+              <label for="r-id">ID de ruta (vacío para auto-generar)</label>
+              <input id="r-id" placeholder="ej. monte-alban" />
             </div>
-
-            <div id="picker-map" class="picker-map"></div>
-
-            <div class="form-grid">
-              <div class="field">
-                <label>Nombre (ES)</label>
-                <input type="text" id="s-name-es" required />
-              </div>
-              <div class="field">
-                <label>Nombre (EN)</label>
-                <input type="text" id="s-name-en" />
-              </div>
-              <div class="field full">
-                <label>Descripción (ES)</label>
-                <textarea id="s-desc-es"></textarea>
-              </div>
-              <div class="field full">
-                <label>Descripción (EN)</label>
-                <textarea id="s-desc-en"></textarea>
-              </div>
-              <div class="field">
-                <label>Audio (ES) — MP3 o M4A</label>
-                <input type="file" id="s-audio-es-file" accept="audio/*" />
-                <input type="hidden" id="s-audio-es" />
-                <small id="s-audio-es-label" style="font-size:0.74rem; color:var(--tinta-suave);">Sin audio seleccionado</small>
-              </div>
-              <div class="field">
-                <label>Audio (EN) — MP3 o M4A</label>
-                <input type="file" id="s-audio-en-file" accept="audio/*" />
-                <input type="hidden" id="s-audio-en" />
-                <small id="s-audio-en-label" style="font-size:0.74rem; color:var(--tinta-suave);">No audio selected</small>
-              </div>
+            <div>
+              <label for="r-status">Estado</label>
+              <select id="r-status">
+                <option value="BORRADOR">BORRADOR</option>
+                <option value="PUBLICADO">PUBLICADO</option>
+              </select>
             </div>
-            <div class="btn-row">
-              <button type="submit" class="btn btn-primary">Guardar Parada</button>
-              <button type="button" id="stop-reset-btn" class="btn btn-secondary">Limpiar</button>
+            <div>
+              <label for="r-title-es">Título (ES)</label>
+              <input id="r-title-es" required />
             </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <h2>Paradas registradas</h2>
-            <select id="filter-stops-route" style="padding:7px 10px; border-radius:8px; border:1px solid var(--borde);"></select>
+            <div>
+              <label for="r-title-en">Title (EN)</label>
+              <input id="r-title-en" />
+            </div>
+            <div>
+              <label for="r-subtitle-es">Subtítulo (ES)</label>
+              <input id="r-subtitle-es" />
+            </div>
+            <div>
+              <label for="r-subtitle-en">Subtitle (EN)</label>
+              <input id="r-subtitle-en" />
+            </div>
+            <div>
+              <label for="r-duration">Duración</label>
+              <input id="r-duration" placeholder="ej. 3 horas" />
+            </div>
+            <div>
+              <label for="r-cover">URL Portada o color hex</label>
+              <input id="r-cover" placeholder="https://... o #5E0B2E" />
+            </div>
+            <div>
+              <label for="r-price-mxn">Precio MXN</label>
+              <input id="r-price-mxn" type="number" min="0" value="0" />
+            </div>
+            <div>
+              <label for="r-price-usd">Price USD</label>
+              <input id="r-price-usd" type="number" min="0" value="0" />
+            </div>
           </div>
-          <div id="stops-list" class="list"></div>
-        </div>
-      </section>
-
-      <!-- TAB: CODIGOS -->
-      <section id="tab-codigos" class="hidden">
-        <div class="card">
-          <h2>Nuevo Código de Acceso</h2>
-          <p class="card-sub">Deja <strong>Usos máximos</strong> en <code>0</code> si quieres que el código sea ilimitado.</p>
-          <form id="code-form">
-            <div class="form-grid">
-              <div class="field">
-                <label>Código</label>
-                <input type="text" id="c-codigo" placeholder="OAXACA2026" style="text-transform:uppercase;" required />
-              </div>
-              <div class="field">
-                <label>Ruta</label>
-                <select id="c-route-id" required></select>
-              </div>
-              <div class="field">
-                <label>Usos máximos</label>
-                <input type="number" id="c-usos-max" value="1" min="0" />
-              </div>
-              <div class="field">
-                <label>Usos actuales</label>
-                <input type="number" id="c-usos-actuales" value="0" min="0" />
-              </div>
-              <div class="field">
-                <label>Activo</label>
-                <select id="c-activo">
-                  <option value="true">Sí</option>
-                  <option value="false">No</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Nota (cliente / fecha)</label>
-                <input type="text" id="c-nota" placeholder="Grupo prueba Cuernavaca" />
-              </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <label for="r-desc-es">Descripción (ES)</label>
+              <textarea id="r-desc-es"></textarea>
             </div>
-            <div class="btn-row">
-              <button type="submit" class="btn btn-primary">Guardar Código</button>
-              <button type="button" id="code-reset-btn" class="btn btn-secondary">Limpiar</button>
+            <div>
+              <label for="r-desc-en">Description (EN)</label>
+              <textarea id="r-desc-en"></textarea>
             </div>
-          </form>
-        </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Guardar ruta</button>
+            <button type="button" class="btn btn-outline" onclick="resetRouteForm()">Limpiar formulario</button>
+          </div>
+          <div id="route-msg" class="status-msg"></div>
+        </form>
+      </div>
+    </section>
 
-        <div class="card">
-          <h2>Códigos registrados</h2>
-          <div id="codes-list" class="list"></div>
-        </div>
-      </section>
-    </main>
-  </div>
+    <!-- 2. PARADAS -->
+    <section id="panel-stops" class="panel">
+      <div class="card">
+        <h2>Agregar / Editar Parada</h2>
+        <form id="stop-form">
+          <div class="grid-2">
+            <div>
+              <label for="s-route-id">Ruta</label>
+              <select id="s-route-id" required></select>
+            </div>
+            <div>
+              <label for="s-id">ID de parada (vacío para auto-generar)</label>
+              <input id="s-id" placeholder="ej. stop-1" />
+            </div>
+            <div>
+              <label for="s-orden">Orden</label>
+              <input id="s-orden" type="number" min="1" value="1" required />
+            </div>
+            <div>
+              <label for="s-radio">Radio GPS (metros)</label>
+              <input id="s-radio" type="number" min="5" value="25" required />
+            </div>
+            <div>
+              <label for="s-name-es">Nombre parada (ES)</label>
+              <input id="s-name-es" required />
+            </div>
+            <div>
+              <label for="s-name-en">Stop name (EN)</label>
+              <input id="s-name-en" />
+            </div>
+            <div>
+              <label for="s-lat">Latitud</label>
+              <input id="s-lat" type="number" step="any" placeholder="17.0608" required />
+            </div>
+            <div>
+              <label for="s-lng">Longitud</label>
+              <input id="s-lng" type="number" step="any" placeholder="-96.7253" required />
+            </div>
+            <div>
+              <label for="s-audio-es">URL Audio ES (.m4a / .mp3)</label>
+              <input id="s-audio-es" placeholder="https://..." />
+            </div>
+            <div>
+              <label for="s-audio-en">URL Audio EN (.m4a / .mp3)</label>
+              <input id="s-audio-en" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <label for="s-desc-es">Descripción (ES)</label>
+              <textarea id="s-desc-es"></textarea>
+            </div>
+            <div>
+              <label for="s-desc-en">Description (EN)</label>
+              <textarea id="s-desc-en"></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Guardar parada</button>
+          </div>
+          <div id="stop-msg" class="status-msg"></div>
+        </form>
+      </div>
+    </section>
 
-  <div id="toast" class="toast hidden"></div>
+    <!-- 3. CÓDIGOS -->
+    <section id="panel-codes" class="panel">
+      <div class="card">
+        <h2>Crear código de acceso</h2>
+        <form id="code-form">
+          <div class="grid-2">
+            <div>
+              <label for="c-code">Código</label>
+              <input id="c-code" placeholder="ej. OAXACA2026" style="text-transform:uppercase;" required />
+            </div>
+            <div>
+              <label for="c-route-id">Aplica para</label>
+              <select id="c-route-id">
+                <option value="ALL">Todas las rutas (ALL)</option>
+              </select>
+            </div>
+            <div>
+              <label for="c-max">Usos máximos</label>
+              <input id="c-max" type="number" min="1" value="1" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Crear código</button>
+          </div>
+          <div id="code-msg" class="status-msg"></div>
+        </form>
+      </div>
+    </section>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- 4. SUBIR A GITHUB -->
+    <section id="panel-upload" class="panel">
+      <div class="card">
+        <h2>Subir audio (.m4a / .mp3) o portada a GitHub</h2>
+        <form id="upload-form">
+          <div class="grid-2">
+            <div>
+              <label for="u-folder">Carpeta destino en el repo</label>
+              <select id="u-folder">
+                <option value="audio">audio/</option>
+                <option value="img/portadas">img/portadas/</option>
+                <option value="img/glifos">img/glifos/</option>
+              </select>
+            </div>
+            <div>
+              <label for="u-file">Selecciona el archivo</label>
+              <input id="u-file" type="file" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-secondary">Subir a GitHub</button>
+          </div>
+          <div id="upload-msg" class="status-msg"></div>
+          <div id="upload-debug-box" class="debug-box"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxcMwxHXitdqj5Mwc0IfWnZyHpoKpM6yC7BBtZCo_I2eRDF39xtxMlqcZh-d40tuqv-/exec";
+    let routesCache = [];
 
-    const PRESETS = {
-      transport: {
-        privado: { es: "Incluye transporte privado desde y hacia tu hotel", en: "Includes private transportation to and from your hotel" },
-        caminata: { es: "Recorrido a pie (no requiere transporte)", en: "Walking tour (no transportation needed)" },
-        compartido: { es: "Transporte compartido en van turística", en: "Shared transportation in a tour van" }
-      },
-      courtesy: {
-        completo: { es: "Guía interactiva de la ciudad, podcast del recorrido y PDF con mapas e imágenes del Oaxaca antiguo", en: "Interactive city guide, tour podcast, and PDF with maps and images of ancient Oaxaca" },
-        audio: { es: "Audioguía y mapa GPS interactivo", en: "Audio guide and interactive GPS map" },
-        pdf: { es: "Audioguía + PDF con mapas históricos", en: "Audio guide + PDF with historical maps" }
-      },
-      custom: {
-        flexible: { es: "Horarios, paradas y ritmo se adaptan a tus intereses", en: "Schedules, stops, and pace adapt to your interests" },
-        fijo: { es: "Itinerario y horarios fijos", en: "Fixed itinerary and schedule" },
-        ritmo: { es: "Ritmo libre (autogestivo con GPS)", en: "Self-paced (guided automatically by GPS)" }
+    /* ---------- Navegación por pestañas ---------- */
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.panel)?.classList.add("active");
+      });
+    });
+
+    /* ---------- Cargar rutas (incluye borradores) ---------- */
+    async function loadCatalog() {
+      const listEl = document.getElementById("routes-list");
+      listEl.innerHTML = `<p style="opacity:0.7;">Cargando recorridos...</p>`;
+
+      try {
+        const res = await fetch(`${API_URL}?action=getCatalog&includeDrafts=1`);
+        const data = await res.json();
+        routesCache = (data && data.ok && Array.isArray(data.routes)) ? data.routes : [];
+        renderRoutesAdmin();
+        populateRouteSelects();
+      } catch (err) {
+        listEl.innerHTML = `<p class="status-err">Error al cargar rutas: ${err.message}</p>`;
       }
-    };
-
-    const adminState = {
-      pin: sessionStorage.getItem("hao_admin_pin") || "",
-      rutas: [],
-      paradas: [],
-      codigos: [],
-      map: null,
-      marker: null
-    };
-
-    function showToast(msg, type = "ok") {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.className = `toast ${type}`;
-      setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
-    async function apiPost(action, payload = {}) {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, pin: adminState.pin, payload })
-      });
-      return res.json();
-    }
-
-    /* Convierte un archivo (imagen o audio) a Base64 limpio y lo sube a GitHub */
-    async function uploadFileToRepo(file, targetPath) {
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      const res = await apiPost("uploadFile", {
-        path: targetPath,
-        base64,
-        message: `Subido desde Panel Admin: ${targetPath}`
-      });
-
-      if (!res.ok) throw new Error(res.error || "No se pudo subir el archivo a GitHub.");
-      return res.result.path;
-    }
-
-    async function loadAdminData() {
-      const data = await apiPost("getAdminData");
-      if (!data.ok) throw new Error(data.error || "No se pudieron cargar los datos.");
-      adminState.rutas = data.rutas || [];
-      adminState.paradas = data.paradas || [];
-      adminState.codigos = data.codigos || [];
-      renderAll();
-    }
-
-    function renderAll() {
-      populateRouteSelects();
-      renderRoutesList();
-      renderStopsList();
-      renderCodesList();
-    }
-
-    function setCoverMode(mode) {
-      const isColor = mode === "color";
-      document.getElementById("cover-color-panel").classList.toggle("hidden", !isColor);
-      document.getElementById("cover-image-panel").classList.toggle("hidden", isColor);
-      document.getElementById("cover-mode-color").className = `btn btn-sm ${isColor ? "btn-primary" : "btn-secondary"}`;
-      document.getElementById("cover-mode-image").className = `btn btn-sm ${!isColor ? "btn-primary" : "btn-secondary"}`;
-    }
-
-    function applyCoverPreview(value) {
-      const preview = document.getElementById("cover-preview");
-      document.getElementById("r-cover-url").value = value || "#5E0B2E";
-      if (!value || value.startsWith("#")) {
-        const hex = value || "#5E0B2E";
-        preview.style.backgroundImage = "none";
-        preview.style.backgroundColor = hex;
-        document.getElementById("r-cover-color").value = hex;
-        document.getElementById("cover-color-hex").textContent = hex.toUpperCase();
-        setCoverMode("color");
-      } else {
-        preview.style.backgroundColor = "#5E0B2E";
-        preview.style.backgroundImage = `url("${value}")`;
-        setCoverMode("image");
+    function renderRoutesAdmin() {
+      const listEl = document.getElementById("routes-list");
+      if (!routesCache.length) {
+        listEl.innerHTML = `<p>No hay rutas registradas todavía.</p>`;
+        return;
       }
+
+      listEl.innerHTML = "";
+      routesCache.forEach((r) => {
+        const isPub = String(r.status || "").toUpperCase() === "PUBLICADO";
+        const nextStatus = isPub ? "BORRADOR" : "PUBLICADO";
+        const stopsCount = Array.isArray(r.stops) ? r.stops.length : 0;
+
+        const item = document.createElement("div");
+        item.className = "route-item";
+        item.innerHTML = `
+          <div class="route-info">
+            <h3>
+              ${r.title_es || r.title_en || r.id}
+              <span class="badge ${isPub ? "badge-pub" : "badge-draft"}">
+                ${isPub ? "PUBLICADO" : "BORRADOR"}
+              </span>
+            </h3>
+            <div class="route-meta">
+              ID: <strong>${r.id}</strong> • ${stopsCount} paradas • $${r.price_mxn || 0} MXN / $${r.price_usd || 0} USD
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${isPub ? "btn-outline" : "btn-success"}" onclick="toggleStatus('${r.id}', '${nextStatus}')">
+              ${isPub ? "Pasar a Borrador" : "Publicar ahora"}
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="fillRouteForm('${r.id}')">
+              Editar
+            </button>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
     }
 
     function populateRouteSelects() {
-      const selects = ["s-route-id", "c-route-id", "filter-stops-route"];
-      selects.forEach((id) => {
-        const sel = document.getElementById(id);
-        const prev = sel.value;
-        sel.innerHTML = `<option value="">Selecciona una ruta</option>`;
-        adminState.rutas.forEach((r) => {
-          const opt = document.createElement("option");
-          opt.value = r.id;
-          opt.textContent = `${r.title_es || r.id} (${r.estado || "borrador"})`;
-          sel.appendChild(opt);
-        });
-        if (prev) sel.value = prev;
-      });
-    }
-
-    function renderRoutesList() {
-      const list = document.getElementById("routes-list");
-      list.innerHTML = "";
-      if (!adminState.rutas.length) {
-        list.innerHTML = `<p style="color:var(--tinta-suave); font-size:0.86rem;">Aún no hay rutas registradas.</p>`;
-        return;
+      const sSelect = document.getElementById("s-route-id");
+      const cSelect = document.getElementById("c-route-id");
+      if (sSelect) {
+        sSelect.innerHTML = routesCache.map((r) => `<option value="${r.id}">${r.title_es || r.id} (${r.id})</option>`).join("");
       }
-
-      adminState.rutas.forEach((r) => {
-        const count = adminState.paradas.filter((p) => String(p.route_id) === String(r.id)).length;
-        const statusClass = String(r.estado).toLowerCase() === "publicada" ? "status-publicada" : "status-borrador";
-        const item = document.createElement("div");
-        item.className = "list-item";
-        item.innerHTML = `
-          <div class="item-main">
-            <strong>${r.title_es || r.id}<span class="status-pill ${statusClass}">${r.estado || "borrador"}</span></strong>
-            <div class="item-meta">ID: ${r.id} • ${count} paradas • $${r.price_mxn || 0} MXN</div>
-          </div>
-          <div class="btn-row" style="margin-top:0;">
-            <button class="btn btn-secondary btn-sm" data-edit-route="${r.id}">Editar</button>
-            <button class="btn btn-danger btn-sm" data-del-route="${r.id}">Eliminar</button>
-          </div>
-        `;
-        list.appendChild(item);
-      });
-
-      list.querySelectorAll("[data-edit-route]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const r = adminState.rutas.find((x) => String(x.id) === btn.dataset.editRoute);
-          if (!r) return;
-          document.getElementById("route-form-title").textContent = `Editando: ${r.title_es || r.id}`;
-          document.getElementById("r-id").value = r.id || "";
-          document.getElementById("r-estado").value = r.estado || "borrador";
-          document.getElementById("r-title-es").value = r.title_es || "";
-          document.getElementById("r-title-en").value = r.title_en || "";
-          document.getElementById("r-subtitle-es").value = r.subtitle_es || "";
-          document.getElementById("r-subtitle-en").value = r.subtitle_en || "";
-          document.getElementById("r-desc-es").value = r.desc_es || "";
-          document.getElementById("r-desc-en").value = r.desc_en || "";
-          document.getElementById("r-duration").value = r.duration || "";
-          document.getElementById("r-price-mxn").value = r.price_mxn || 0;
-          document.getElementById("r-price-usd").value = r.price_usd || 0;
-          applyCoverPreview(r.cover_url || "#5E0B2E");
-          document.getElementById("r-transport-es").value = r.transport_es || "";
-          document.getElementById("r-transport-en").value = r.transport_en || "";
-          document.getElementById("r-courtesy-es").value = r.courtesy_es || "";
-          document.getElementById("r-courtesy-en").value = r.courtesy_en || "";
-          document.getElementById("r-custom-es").value = r.custom_es || "";
-          document.getElementById("r-custom-en").value = r.custom_en || "";
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      });
-
-      list.querySelectorAll("[data-del-route]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!confirm(`¿Eliminar la ruta "${btn.dataset.delRoute}"?`)) return;
-          const res = await apiPost("deleteRoute", { id: btn.dataset.delRoute });
-          if (res.ok) { showToast("Ruta eliminada"); await loadAdminData(); }
-          else showToast(res.error || "Error al eliminar", "error");
-        });
-      });
-    }
-
-    function initPickerMap() {
-      if (adminState.map) {
-        setTimeout(() => adminState.map.invalidateSize(), 120);
-        return;
+      if (cSelect) {
+        cSelect.innerHTML = `<option value="ALL">Todas las rutas (ALL)</option>` +
+          routesCache.map((r) => `<option value="${r.id}">${r.title_es || r.id} (${r.id})</option>`).join("");
       }
-      adminState.map = L.map("picker-map").setView([18.9218, -99.2342], 14);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(adminState.map);
-      adminState.map.on("click", (e) => {
-        const lat = Number(e.latlng.lat.toFixed(6));
-        const lng = Number(e.latlng.lng.toFixed(6));
-        document.getElementById("s-lat").value = lat;
-        document.getElementById("s-lng").value = lng;
-        setMapMarker(lat, lng);
-      });
     }
 
-    function setMapMarker(lat, lng) {
-      if (!adminState.map) return;
-      if (adminState.marker) adminState.map.removeLayer(adminState.marker);
-      adminState.marker = L.marker([lat, lng]).addTo(adminState.map);
-      adminState.map.setView([lat, lng], 16);
-    }
-
-    function renderStopsList() {
-      const filterRoute = document.getElementById("filter-stops-route").value;
-      const list = document.getElementById("stops-list");
-      list.innerHTML = "";
-
-      if (!filterRoute) {
-        list.innerHTML = `<p style="color:var(--tinta-suave); font-size:0.86rem;">Selecciona una ruta arriba para ver y editar sus paradas.</p>`;
-        return;
+    /* ---------- Cambio instantáneo BORRADOR <-> PUBLICADO ---------- */
+    async function toggleStatus(routeId, newStatus) {
+      try {
+        const url = `${API_URL}?action=toggleRouteStatus&route_id=${encodeURIComponent(routeId)}&status=${encodeURIComponent(newStatus)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.ok) {
+          await loadCatalog();
+        } else {
+          alert("Error: " + ((data && data.message) || "No se pudo cambiar el estado."));
+        }
+      } catch (err) {
+        alert("Error de red al cambiar el estado.");
       }
-
-      const filtered = adminState.paradas
-        .filter((p) => String(p.route_id) === filterRoute)
-        .sort((a, b) => Number(a.orden || 0) - Number(b.orden || 0));
-
-      if (!filtered.length) {
-        list.innerHTML = `<p style="color:var(--tinta-suave); font-size:0.86rem;">Esta ruta aún no tiene paradas registradas.</p>`;
-        return;
-      }
-
-      filtered.forEach((p) => {
-        const item = document.createElement("div");
-        item.className = "list-item";
-        item.innerHTML = `
-          <div class="item-main">
-            <strong>#${p.orden || 1} — ${p.name_es || p.id}</strong>
-            <div class="item-meta">(${p.lat}, ${p.lng}) • Radio: ${p.radio_m || 25} m</div>
-          </div>
-          <div class="btn-row" style="margin-top:0;">
-            <button class="btn btn-secondary btn-sm" data-edit-stop="${p.id}">Editar</button>
-            <button class="btn btn-danger btn-sm" data-del-stop="${p.id}">Eliminar</button>
-          </div>
-        `;
-        list.appendChild(item);
-      });
-
-      list.querySelectorAll("[data-edit-stop]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const p = adminState.paradas.find((x) => String(x.id) === btn.dataset.editStop);
-          if (!p) return;
-          document.getElementById("stop-form-title").textContent = `Editando parada: ${p.name_es || p.id}`;
-          document.getElementById("s-route-id").value = p.route_id || "";
-          document.getElementById("s-id").value = p.id || "";
-          document.getElementById("s-orden").value = p.orden || 1;
-          document.getElementById("s-radio").value = p.radio_m || 25;
-          document.getElementById("s-lat").value = p.lat || "";
-          document.getElementById("s-lng").value = p.lng || "";
-          document.getElementById("s-name-es").value = p.name_es || "";
-          document.getElementById("s-name-en").value = p.name_en || "";
-          document.getElementById("s-desc-es").value = p.desc_es || "";
-          document.getElementById("s-desc-en").value = p.desc_en || "";
-          document.getElementById("s-audio-es").value = p.audio_es || "";
-          document.getElementById("s-audio-en").value = p.audio_en || "";
-          document.getElementById("s-audio-es-label").textContent = p.audio_es ? `Actual: ${p.audio_es}` : "Sin audio seleccionado";
-          document.getElementById("s-audio-en-label").textContent = p.audio_en ? `Current: ${p.audio_en}` : "No audio selected";
-          if (p.lat && p.lng) setMapMarker(Number(p.lat), Number(p.lng));
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      });
-
-      list.querySelectorAll("[data-del-stop]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!confirm(`¿Eliminar la parada "${btn.dataset.delStop}"?`)) return;
-          const res = await apiPost("deleteStop", { id: btn.dataset.delStop });
-          if (res.ok) { showToast("Parada eliminada"); await loadAdminData(); }
-          else showToast(res.error || "Error al eliminar", "error");
-        });
-      });
     }
 
-    function renderCodesList() {
-      const list = document.getElementById("codes-list");
-      list.innerHTML = "";
-      if (!adminState.codigos.length) {
-        list.innerHTML = `<p style="color:var(--tinta-suave); font-size:0.86rem;">Aún no hay códigos creados.</p>`;
-        return;
-      }
-
-      adminState.codigos.forEach((c) => {
-        const active = String(c.activo).toLowerCase() === "true";
-        const item = document.createElement("div");
-        item.className = "list-item";
-        item.innerHTML = `
-          <div class="item-main">
-            <strong>${c.codigo}<span class="status-pill ${active ? "status-publicada" : "status-borrador"}">${active ? "activo" : "inactivo"}</span></strong>
-            <div class="item-meta">Ruta: ${c.route_id} • Usos: ${c.usos_actuales || 0} / ${Number(c.usos_max || 0) === 0 ? "∞" : c.usos_max} ${c.nota ? `• ${c.nota}` : ""}</div>
-          </div>
-          <div class="btn-row" style="margin-top:0;">
-            <button class="btn btn-danger btn-sm" data-del-code="${c.codigo}">Eliminar</button>
-          </div>
-        `;
-        list.appendChild(item);
-      });
-
-      list.querySelectorAll("[data-del-code]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!confirm(`¿Eliminar el código "${btn.dataset.delCode}"?`)) return;
-          const res = await apiPost("deleteCode", { codigo: btn.dataset.delCode });
-          if (res.ok) { showToast("Código eliminado"); await loadAdminData(); }
-          else showToast(res.error || "Error al eliminar", "error");
-        });
-      });
+    /* ---------- Editar / Guardar Ruta ---------- */
+    function fillRouteForm(routeId) {
+      const r = routesCache.find((x) => String(x.id) === String(routeId));
+      if (!r) return;
+      document.getElementById("r-id").value = r.id || "";
+      document.getElementById("r-status").value = (r.status === "PUBLICADO") ? "PUBLICADO" : "BORRADOR";
+      document.getElementById("r-title-es").value = r.title_es || "";
+      document.getElementById("r-title-en").value = r.title_en || "";
+      document.getElementById("r-subtitle-es").value = r.subtitle_es || "";
+      document.getElementById("r-subtitle-en").value = r.subtitle_en || "";
+      document.getElementById("r-duration").value = r.duration || "";
+      document.getElementById("r-cover").value = r.cover_url || "";
+      document.getElementById("r-price-mxn").value = r.price_mxn || 0;
+      document.getElementById("r-price-usd").value = r.price_usd || 0;
+      document.getElementById("r-desc-es").value = r.desc_es || "";
+      document.getElementById("r-desc-en").value = r.desc_en || "";
+      document.getElementById("route-form-title").textContent = `Editando ruta: ${r.id}`;
+      document.getElementById("route-form").scrollIntoView({ behavior: "smooth" });
     }
 
-    /* Eventos de portada */
-    document.getElementById("cover-mode-color").addEventListener("click", () => {
-      setCoverMode("color");
-      applyCoverPreview(document.getElementById("r-cover-color").value);
+    function resetRouteForm() {
+      document.getElementById("route-form").reset();
+      document.getElementById("route-form-title").textContent = "Crear / Editar Ruta";
+      document.getElementById("route-msg").textContent = "";
+    }
+
+    document.getElementById("route-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("route-msg");
+      msg.className = "status-msg";
+      msg.textContent = "Guardando ruta...";
+
+      const payload = {
+        action: "saveRoute",
+        id: document.getElementById("r-id").value.trim(),
+        status: document.getElementById("r-status").value,
+        estado: document.getElementById("r-status").value,
+        title_es: document.getElementById("r-title-es").value.trim(),
+        title_en: document.getElementById("r-title-en").value.trim(),
+        subtitle_es: document.getElementById("r-subtitle-es").value.trim(),
+        subtitle_en: document.getElementById("r-subtitle-en").value.trim(),
+        duration: document.getElementById("r-duration").value.trim(),
+        cover_url: document.getElementById("r-cover").value.trim(),
+        price_mxn: Number(document.getElementById("r-price-mxn").value || 0),
+        price_usd: Number(document.getElementById("r-price-usd").value || 0),
+        desc_es: document.getElementById("r-desc-es").value.trim(),
+        desc_en: document.getElementById("r-desc-en").value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data && data.ok) {
+          msg.className = "status-msg status-ok";
+          msg.textContent = data.message || "Ruta guardada.";
+          await loadCatalog();
+        } else {
+          msg.className = "status-msg status-err";
+          msg.textContent = (data && data.message) || "Error al guardar.";
+        }
+      } catch (err) {
+        msg.className = "status-msg status-err";
+        msg.textContent = "Error de red al guardar la ruta.";
+      }
     });
-    document.getElementById("cover-mode-image").addEventListener("click", () => setCoverMode("image"));
 
-    document.querySelectorAll(".swatch-chip").forEach((chip) => {
-      chip.addEventListener("click", () => applyCoverPreview(chip.dataset.color));
+    /* ---------- Guardar Parada ---------- */
+    document.getElementById("stop-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("stop-msg");
+      msg.className = "status-msg";
+      msg.textContent = "Guardando parada...";
+
+      const payload = {
+        action: "saveStop",
+        id: document.getElementById("s-id").value.trim(),
+        route_id: document.getElementById("s-route-id").value,
+        orden: Number(document.getElementById("s-orden").value || 1),
+        radio_m: Number(document.getElementById("s-radio").value || 25),
+        name_es: document.getElementById("s-name-es").value.trim(),
+        name_en: document.getElementById("s-name-en").value.trim(),
+        lat: Number(document.getElementById("s-lat").value || 0),
+        lng: Number(document.getElementById("s-lng").value || 0),
+        audio_es: document.getElementById("s-audio-es").value.trim(),
+        audio_en: document.getElementById("s-audio-en").value.trim(),
+        desc_es: document.getElementById("s-desc-es").value.trim(),
+        desc_en: document.getElementById("s-desc-en").value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data && data.ok) {
+          msg.className = "status-msg status-ok";
+          msg.textContent = data.message || "Parada guardada.";
+          await loadCatalog();
+        } else {
+          msg.className = "status-msg status-err";
+          msg.textContent = (data && data.message) || "Error al guardar parada.";
+        }
+      } catch (err) {
+        msg.className = "status-msg status-err";
+        msg.textContent = "Error de red al guardar la parada.";
+      }
     });
-    document.getElementById("r-cover-color").addEventListener("input", (e) => applyCoverPreview(e.target.value));
 
-    document.getElementById("r-cover-file").addEventListener("change", (e) => {
-      const file = e.target.files[0];
+    /* ---------- Crear Código ---------- */
+    document.getElementById("code-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("code-msg");
+      msg.className = "status-msg";
+      msg.textContent = "Creando código...";
+
+      const payload = {
+        action: "createCode",
+        code: document.getElementById("c-code").value.trim().toUpperCase(),
+        route_id: document.getElementById("c-route-id").value,
+        max_uses: Number(document.getElementById("c-max").value || 1)
+      };
+
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data && data.ok) {
+          msg.className = "status-msg status-ok";
+          msg.textContent = data.message || "Código creado.";
+          document.getElementById("code-form").reset();
+        } else {
+          msg.className = "status-msg status-err";
+          msg.textContent = (data && data.message) || "Error al crear código.";
+        }
+      } catch (err) {
+        msg.className = "status-msg status-err";
+        msg.textContent = "Error de red al crear código.";
+      }
+    });
+
+    /* ---------- Subir archivo a GitHub ---------- */
+    document.getElementById("upload-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("u-file");
+      const folder = document.getElementById("u-folder").value;
+      const msg = document.getElementById("upload-msg");
+      const debugBox = document.getElementById("upload-debug-box");
+      const file = fileInput.files[0];
+
       if (!file) return;
+      msg.className = "status-msg";
+      msg.textContent = "Subiendo archivo a GitHub...";
+      debugBox.style.display = "none";
+
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        const preview = document.getElementById("cover-preview");
-        preview.style.backgroundImage = `url("${ev.target.result}")`;
+      reader.onload = async () => {
+        const base64 = String(reader.result || "").split(",")[1] || "";
+        const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
+        const path = `${folder}/${safeName}`;
+
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "uploadToGitHub",
+              path: path,
+              contentBase64: base64,
+              message: `Upload ${path}`
+            })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            msg.className = "status-msg status-ok";
+            msg.textContent = "Archivo subido con éxito.";
+            debugBox.style.display = "block";
+            debugBox.textContent = `Ruta: ${data.path}\nURL: ${data.url}`;
+          } else {
+            msg.className = "status-msg status-err";
+            msg.textContent = (data && data.message) || "Error al subir a GitHub.";
+            debugBox.style.display = "block";
+            debugBox.textContent = JSON.stringify(data, null, 2);
+          }
+        } catch (err) {
+          msg.className = "status-msg status-err";
+          msg.textContent = "Error de red al subir el archivo.";
+        }
       };
       reader.readAsDataURL(file);
     });
 
-    /* Eventos de selectores de audio */
-    document.getElementById("s-audio-es-file").addEventListener("change", (e) => {
-      const f = e.target.files[0];
-      document.getElementById("s-audio-es-label").textContent = f ? `Listo para subir: ${f.name}` : "Sin audio seleccionado";
-    });
-    document.getElementById("s-audio-en-file").addEventListener("change", (e) => {
-      const f = e.target.files[0];
-      document.getElementById("s-audio-en-label").textContent = f ? `Ready to upload: ${f.name}` : "No audio selected";
-    });
-
-    /* Eventos de selectores rápidos */
-    document.getElementById("preset-transport").addEventListener("change", (e) => {
-      const p = PRESETS.transport[e.target.value];
-      if (!p) return;
-      document.getElementById("r-transport-es").value = p.es;
-      document.getElementById("r-transport-en").value = p.en;
-    });
-    document.getElementById("preset-courtesy").addEventListener("change", (e) => {
-      const p = PRESETS.courtesy[e.target.value];
-      if (!p) return;
-      document.getElementById("r-courtesy-es").value = p.es;
-      document.getElementById("r-courtesy-en").value = p.en;
-    });
-    document.getElementById("preset-custom").addEventListener("change", (e) => {
-      const p = PRESETS.custom[e.target.value];
-      if (!p) return;
-      document.getElementById("r-custom-es").value = p.es;
-      document.getElementById("r-custom-en").value = p.en;
-    });
-
-    /* Eventos de autenticación y navegación */
-    document.getElementById("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pin = document.getElementById("pin-input").value.trim();
-      const errEl = document.getElementById("login-error");
-      errEl.textContent = "Verificando...";
-      adminState.pin = pin;
-      try {
-        await loadAdminData();
-        sessionStorage.setItem("hao_admin_pin", pin);
-        document.getElementById("login-screen").classList.add("hidden");
-        document.getElementById("admin-app").classList.remove("hidden");
-        errEl.textContent = "";
-      } catch (err) {
-        adminState.pin = "";
-        errEl.textContent = err.message;
-      }
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      sessionStorage.removeItem("hao_admin_pin");
-      location.reload();
-    });
-
-    document.getElementById("refresh-btn").addEventListener("click", async () => {
-      try { await loadAdminData(); showToast("Datos actualizados"); }
-      catch (err) { showToast(err.message, "error"); }
-    });
-
-    document.querySelectorAll(".tab-btn").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        const target = tab.dataset.tab;
-        ["rutas", "paradas", "codigos"].forEach((name) => {
-          document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== target);
-        });
-        if (target === "paradas") initPickerMap();
-      });
-    });
-
-    document.getElementById("filter-stops-route").addEventListener("change", renderStopsList);
-
-    /* Guardado de Ruta (sube portada a GitHub si se eligió archivo) */
-    document.getElementById("route-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const routeId = document.getElementById("r-id").value.trim();
-        const coverFile = document.getElementById("r-cover-file").files[0];
-        let coverUrl = document.getElementById("r-cover-url").value.trim();
-
-        if (coverFile) {
-          showToast("Subiendo portada a GitHub...");
-          const ext = (coverFile.name.split(".").pop() || "jpg").toLowerCase();
-          coverUrl = await uploadFileToRepo(coverFile, `img/portadas/${routeId}.${ext}`);
-        }
-
-        const payload = {
-          id: routeId,
-          estado: document.getElementById("r-estado").value,
-          title_es: document.getElementById("r-title-es").value.trim(),
-          title_en: document.getElementById("r-title-en").value.trim(),
-          subtitle_es: document.getElementById("r-subtitle-es").value.trim(),
-          subtitle_en: document.getElementById("r-subtitle-en").value.trim(),
-          desc_es: document.getElementById("r-desc-es").value.trim(),
-          desc_en: document.getElementById("r-desc-en").value.trim(),
-          duration: document.getElementById("r-duration").value.trim(),
-          price_mxn: Number(document.getElementById("r-price-mxn").value || 0),
-          price_usd: Number(document.getElementById("r-price-usd").value || 0),
-          cover_url: coverUrl,
-          transport_es: document.getElementById("r-transport-es").value.trim(),
-          transport_en: document.getElementById("r-transport-en").value.trim(),
-          courtesy_es: document.getElementById("r-courtesy-es").value.trim(),
-          courtesy_en: document.getElementById("r-courtesy-en").value.trim(),
-          custom_es: document.getElementById("r-custom-es").value.trim(),
-          custom_en: document.getElementById("r-custom-en").value.trim()
-        };
-        const res = await apiPost("saveRoute", payload);
-        if (res.ok) {
-          showToast("Ruta guardada");
-          document.getElementById("route-form").reset();
-          applyCoverPreview("#5E0B2E");
-          document.getElementById("route-form-title").textContent = "Nueva Ruta";
-          await loadAdminData();
-        } else {
-          showToast(res.error || "Error al guardar ruta", "error");
-        }
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    });
-
-    document.getElementById("route-reset-btn").addEventListener("click", () => {
-      document.getElementById("route-form").reset();
-      applyCoverPreview("#5E0B2E");
-      document.getElementById("route-form-title").textContent = "Nueva Ruta";
-    });
-
-    /* Guardado de Parada (sube audios ES/EN a GitHub si se eligieron archivos) */
-    document.getElementById("stop-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const stopRouteId = document.getElementById("s-route-id").value;
-        const stopId = document.getElementById("s-id").value.trim();
-        const audioEsFile = document.getElementById("s-audio-es-file").files[0];
-        const audioEnFile = document.getElementById("s-audio-en-file").files[0];
-        let audioEsUrl = document.getElementById("s-audio-es").value.trim();
-        let audioEnUrl = document.getElementById("s-audio-en").value.trim();
-
-        if (audioEsFile) {
-          showToast("Subiendo audio ES a GitHub...");
-          const ext = (audioEsFile.name.split(".").pop() || "mp3").toLowerCase();
-          audioEsUrl = await uploadFileToRepo(audioEsFile, `audio/${stopRouteId}/${stopId}-es.${ext}`);
-        }
-        if (audioEnFile) {
-          showToast("Subiendo audio EN a GitHub...");
-          const ext = (audioEnFile.name.split(".").pop() || "mp3").toLowerCase();
-          audioEnUrl = await uploadFileToRepo(audioEnFile, `audio/${stopRouteId}/${stopId}-en.${ext}`);
-        }
-
-        const payload = {
-          id: stopId,
-          route_id: stopRouteId,
-          orden: Number(document.getElementById("s-orden").value || 1),
-          radio_m: Number(document.getElementById("s-radio").value || 25),
-          lat: Number(document.getElementById("s-lat").value),
-          lng: Number(document.getElementById("s-lng").value),
-          name_es: document.getElementById("s-name-es").value.trim(),
-          name_en: document.getElementById("s-name-en").value.trim(),
-          desc_es: document.getElementById("s-desc-es").value.trim(),
-          desc_en: document.getElementById("s-desc-en").value.trim(),
-          audio_es: audioEsUrl,
-          audio_en: audioEnUrl
-        };
-        const res = await apiPost("saveStop", payload);
-        if (res.ok) {
-          showToast("Parada guardada");
-          document.getElementById("stop-form").reset();
-          document.getElementById("s-audio-es-label").textContent = "Sin audio seleccionado";
-          document.getElementById("s-audio-en-label").textContent = "No audio selected";
-          document.getElementById("stop-form-title").textContent = "Nueva Parada";
-          await loadAdminData();
-        } else {
-          showToast(res.error || "Error al guardar parada", "error");
-        }
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    });
-
-    document.getElementById("stop-reset-btn").addEventListener("click", () => {
-      document.getElementById("stop-form").reset();
-      document.getElementById("s-audio-es-label").textContent = "Sin audio seleccionado";
-      document.getElementById("s-audio-en-label").textContent = "No audio selected";
-      document.getElementById("stop-form-title").textContent = "Nueva Parada";
-    });
-
-    /* Guardado de Códigos */
-    document.getElementById("code-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const payload = {
-        codigo: document.getElementById("c-codigo").value.trim().toUpperCase(),
-        route_id: document.getElementById("c-route-id").value,
-        usos_max: Number(document.getElementById("c-usos-max").value || 0),
-        usos_actuales: Number(document.getElementById("c-usos-actuales").value || 0),
-        activo: document.getElementById("c-activo").value === "true",
-        nota: document.getElementById("c-nota").value.trim()
-      };
-      const res = await apiPost("saveCode", payload);
-      if (res.ok) {
-        showToast("Código guardado");
-        document.getElementById("code-form").reset();
-        await loadAdminData();
-      } else {
-        showToast(res.error || "Error al guardar código", "error");
-      }
-    });
-
-    document.getElementById("code-reset-btn").addEventListener("click", () => {
-      document.getElementById("code-form").reset();
-    });
-
-    if (adminState.pin) {
-      loadAdminData()
-        .then(() => {
-          document.getElementById("login-screen").classList.add("hidden");
-          document.getElementById("admin-app").classList.remove("hidden");
-        })
-        .catch(() => sessionStorage.removeItem("hao_admin_pin"));
-    }
+    /* ---------- Arranque ---------- */
+    loadCatalog();
   </script>
 </body>
 </html>
