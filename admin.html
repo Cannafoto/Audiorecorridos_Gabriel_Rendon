@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel Admin — Hosts around Oaxaca</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --grana: #5E0B2E;
@@ -24,83 +25,141 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--pergamino);
       color: var(--tinta);
-      padding-bottom: 48px;
+      padding-bottom: 56px;
     }
 
-    header {
+    .hidden { display: none !important; }
+
+    /* Encabezado */
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       background: var(--grana);
       color: var(--pergamino);
-      padding: 16px 20px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
     }
 
-    header h1 {
-      font-size: 1.2rem;
-      letter-spacing: 0.02em;
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    header span {
-      font-size: 0.8rem;
-      opacity: 0.85;
+    .menu-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .admin-header h1 { font-size: 1.08rem; line-height: 1.1; }
+    .admin-header span { font-size: 0.74rem; opacity: 0.85; }
+
+    /* Menú lateral deslizable */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 12, 10, 0.45);
+      z-index: 60;
+    }
+
+    .admin-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(290px, 84vw);
+      background: var(--papel);
+      border-right: 1px solid var(--borde);
+      z-index: 70;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--borde);
+      margin-bottom: 6px;
+    }
+
+    .drawer-link {
+      background: transparent;
+      border: 1px solid transparent;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--tinta);
+      cursor: pointer;
+    }
+
+    .drawer-link.active {
+      background: var(--grana);
+      color: var(--pergamino);
     }
 
     .container {
-      max-width: 1080px;
-      margin: 22px auto;
+      max-width: 980px;
+      margin: 20px auto;
       padding: 0 16px;
     }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .tab-btn {
-      background: var(--papel);
-      color: var(--tinta);
-      border: 1px solid var(--borde);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.18s;
-    }
-
-    .tab-btn.active {
-      background: var(--grana);
-      color: var(--pergamino);
-      border-color: var(--grana);
-    }
-
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
+    .panel { display: none; }
+    .panel.active { display: block; }
 
     .card {
       background: var(--papel);
       border: 1px solid var(--borde);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 18px;
       margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(36, 25, 27, 0.05);
+      box-shadow: 0 4px 14px rgba(36, 25, 27, 0.05);
     }
 
     .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 14px;
+      font-size: 1.08rem;
+      margin-bottom: 12px;
       color: var(--grana);
     }
+
+    /* Acordeón plegable para Rutas registradas */
+    details.collapsible-card {
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    details.collapsible-card summary {
+      padding: 16px 18px;
+      font-weight: 700;
+      color: var(--grana);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.collapsible-card summary::-webkit-details-marker { display: none; }
+    details.collapsible-card .collapsible-body { padding: 0 18px 18px; }
 
     .grid-2 {
       display: grid;
@@ -122,52 +181,61 @@
       border: 1px solid var(--borde);
       border-radius: 8px;
       background: #fff;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--tinta);
     }
 
-    textarea {
-      min-height: 70px;
-      resize: vertical;
+    textarea { min-height: 70px; resize: vertical; }
+
+    /* Portada en Rutas */
+    .cover-box {
+      border: 1px solid var(--borde);
+      background: var(--pergamino);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    .cover-preview {
+      height: 110px;
+      border-radius: 10px;
+      border: 1px solid var(--borde);
+      background: var(--grana);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    /* Mapa selector */
+    .picker-map {
+      height: 270px;
+      border-radius: 12px;
+      border: 1px solid var(--borde);
+      margin: 12px 0;
+      overflow: hidden;
     }
 
     .btn {
       border: none;
       border-radius: 8px;
-      padding: 10px 16px;
+      padding: 9px 15px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.88rem;
-      transition: 0.15s;
+      font-size: 0.86rem;
     }
 
-    .btn-primary {
-      background: var(--grana);
-      color: var(--pergamino);
-    }
-
-    .btn-primary:hover { background: var(--grana-dark); }
-
-    .btn-secondary {
-      background: var(--anil);
-      color: #fff;
-    }
-
-    .btn-success {
-      background: var(--verde);
-      color: #fff;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--borde);
-      color: var(--tinta);
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.8rem;
-    }
+    .btn-primary { background: var(--grana); color: #fff; }
+    .btn-secondary { background: var(--anil); color: #fff; }
+    .btn-success { background: var(--verde); color: #fff; }
+    .btn-danger { background: var(--rojo); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--borde); color: var(--tinta); }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
 
     .actions {
       display: flex;
@@ -177,106 +245,66 @@
       align-items: center;
     }
 
-    .route-list {
-      display: grid;
-      gap: 12px;
-    }
-
-    .route-item {
+    .item-list { display: grid; gap: 10px; }
+    .item-row {
       border: 1px solid var(--borde);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px 14px;
       background: #fff;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .route-info h3 {
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .route-meta {
-      font-size: 0.8rem;
-      color: var(--tinta-suave);
-    }
+    .item-meta { font-size: 0.8rem; color: var(--tinta-suave); margin-top: 2px; }
 
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       margin-left: 6px;
       text-transform: uppercase;
     }
 
-    .badge-pub {
-      background: #DDF4E8;
-      color: var(--verde);
-    }
+    .badge-pub { background: #DDF4E8; color: var(--verde); }
+    .badge-draft { background: #F4E8D6; color: #8A5A1A; }
 
-    .badge-draft {
-      background: #F4E8D6;
-      color: #8A5A1A;
-    }
-
-    .status-msg {
-      margin-top: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-
+    .status-msg { margin-top: 10px; font-size: 0.85rem; font-weight: 600; }
     .status-ok { color: var(--verde); }
     .status-err { color: var(--rojo); }
-
-    .debug-box {
-      margin-top: 12px;
-      background: #1C1917;
-      color: #F5EFE6;
-      padding: 12px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 0.78rem;
-      white-space: pre-wrap;
-      word-break: break-all;
-      display: none;
-    }
-
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Hosts around Oaxaca — Panel Admin</h1>
-      <span>Gestión de recorridos, paradas, códigos y archivos en GitHub</span>
+
+  <header class="admin-header">
+    <div class="header-left">
+      <button type="button" class="menu-btn" id="open-drawer-btn" aria-label="Menú">☰</button>
+      <div>
+        <h1>Hosts around Oaxaca</h1>
+        <span>Panel Administrativo</span>
+      </div>
     </div>
-    <button class="btn btn-outline btn-sm" style="color:#F5EFE6; border-color:rgba(245,239,230,0.4);" onclick="loadCatalog()">
-      ↻ Actualizar lista
-    </button>
+    <button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.35);" onclick="loadCatalog()">↻ Actualizar</button>
   </header>
 
-  <main class="container">
-    <nav class="tabs">
-      <button class="tab-btn active" data-panel="panel-routes">Rutas (Publicar / Borrador)</button>
-      <button class="tab-btn" data-panel="panel-stops">Paradas</button>
-      <button class="tab-btn" data-panel="panel-codes">Códigos de acceso</button>
-      <button class="tab-btn" data-panel="panel-upload">Subir a GitHub</button>
-    </nav>
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="admin-drawer" class="admin-drawer hidden">
+    <div class="drawer-head">
+      <strong style="color:var(--grana);">Secciones</strong>
+      <button type="button" class="btn btn-outline btn-sm" id="close-drawer-btn">✕</button>
+    </div>
+    <button type="button" class="drawer-link active" data-panel="panel-routes">🗺️ Rutas</button>
+    <button type="button" class="drawer-link" data-panel="panel-stops">📍 Paradas (GPS)</button>
+    <button type="button" class="drawer-link" data-panel="panel-codes">🎟️ Códigos de acceso</button>
+  </aside>
 
+  <main class="container">
     <!-- 1. RUTAS -->
     <section id="panel-routes" class="panel active">
-      <div class="card">
-        <h2>Recorridos registrados en Google Sheets</h2>
-        <div id="routes-list" class="route-list">
-          <p style="opacity:0.7;">Cargando recorridos...</p>
-        </div>
-      </div>
-
       <div class="card">
         <h2 id="route-form-title">Crear / Editar Ruta</h2>
         <form id="route-form">
@@ -313,10 +341,6 @@
               <input id="r-duration" placeholder="ej. 3 horas" />
             </div>
             <div>
-              <label for="r-cover">URL Portada o color hex</label>
-              <input id="r-cover" placeholder="https://... o #5E0B2E" />
-            </div>
-            <div>
               <label for="r-price-mxn">Precio MXN</label>
               <input id="r-price-mxn" type="number" min="0" value="0" />
             </div>
@@ -325,6 +349,7 @@
               <input id="r-price-usd" type="number" min="0" value="0" />
             </div>
           </div>
+
           <div class="grid-2" style="margin-top:12px;">
             <div>
               <label for="r-desc-es">Descripción (ES)</label>
@@ -335,6 +360,28 @@
               <textarea id="r-desc-en"></textarea>
             </div>
           </div>
+
+          <!-- Selector de portada: Color sólido o Subir imagen -->
+          <div class="cover-box">
+            <label style="margin-bottom:8px;">Portada del recorrido</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button type="button" id="cover-mode-color" class="btn btn-primary btn-sm">Color sólido</button>
+              <button type="button" id="cover-mode-image" class="btn btn-outline btn-sm">Subir imagen</button>
+            </div>
+            <div id="cover-color-panel">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <input type="color" id="r-cover-color" value="#5E0B2E" style="width:46px; height:34px; padding:2px; cursor:pointer;" />
+                <span id="cover-color-hex" style="font-size:0.82rem; color:var(--tinta-suave);">#5E0B2E</span>
+              </div>
+            </div>
+            <div id="cover-image-panel" class="hidden">
+              <input type="file" id="r-cover-file" accept="image/*" />
+              <small style="color:var(--tinta-suave); display:block; margin-top:4px;">Se subirá automáticamente al guardar la ruta.</small>
+            </div>
+            <input type="hidden" id="r-cover-url" value="#5E0B2E" />
+            <div id="cover-preview" class="cover-preview">Vista previa de portada</div>
+          </div>
+
           <div class="actions">
             <button type="submit" class="btn btn-primary">Guardar ruta</button>
             <button type="button" class="btn btn-outline" onclick="resetRouteForm()">Limpiar formulario</button>
@@ -342,12 +389,25 @@
           <div id="route-msg" class="status-msg"></div>
         </form>
       </div>
+
+      <!-- Recorridos registrados: menú desplegable debajo de Crear Ruta -->
+      <details class="collapsible-card" open>
+        <summary>
+          <span>Recorridos registrados (<span id="routes-count-label">0</span>)</span>
+          <span style="font-size:0.8rem; color:var(--tinta-suave);">Mostrar / Ocultar ▾</span>
+        </summary>
+        <div class="collapsible-body">
+          <div id="routes-list" class="item-list">
+            <p style="opacity:0.7;">Cargando recorridos...</p>
+          </div>
+        </div>
+      </details>
     </section>
 
-    <!-- 2. PARADAS -->
+    <!-- 2. PARADAS (GPS) -->
     <section id="panel-stops" class="panel">
       <div class="card">
-        <h2>Agregar / Editar Parada</h2>
+        <h2>Agregar / Editar Parada (GPS)</h2>
         <form id="stop-form">
           <div class="grid-2">
             <div>
@@ -382,15 +442,26 @@
               <label for="s-lng">Longitud</label>
               <input id="s-lng" type="number" step="any" placeholder="-96.7253" required />
             </div>
+          </div>
+
+          <small style="display:block; margin-top:10px; color:var(--tinta-suave);">Haz clic en el mapa para fijar automáticamente la latitud y longitud de la parada:</small>
+          <div id="picker-map" class="picker-map"></div>
+
+          <div class="grid-2">
             <div>
-              <label for="s-audio-es">URL Audio ES (.m4a / .mp3)</label>
-              <input id="s-audio-es" placeholder="https://..." />
+              <label for="s-audio-es-file">Audio (ES) — .m4a / .mp3</label>
+              <input type="file" id="s-audio-es-file" accept="audio/*" />
+              <input type="hidden" id="s-audio-es" />
+              <small id="s-audio-es-label" style="color:var(--tinta-suave);">Sin audio seleccionado</small>
             </div>
             <div>
-              <label for="s-audio-en">URL Audio EN (.m4a / .mp3)</label>
-              <input id="s-audio-en" placeholder="https://..." />
+              <label for="s-audio-en-file">Audio (EN) — .m4a / .mp3</label>
+              <input type="file" id="s-audio-en-file" accept="audio/*" />
+              <input type="hidden" id="s-audio-en" />
+              <small id="s-audio-en-label" style="color:var(--tinta-suave);">No audio selected</small>
             </div>
           </div>
+
           <div class="grid-2" style="margin-top:12px;">
             <div>
               <label for="s-desc-es">Descripción (ES)</label>
@@ -401,6 +472,7 @@
               <textarea id="s-desc-en"></textarea>
             </div>
           </div>
+
           <div class="actions">
             <button type="submit" class="btn btn-primary">Guardar parada</button>
           </div>
@@ -409,7 +481,7 @@
       </div>
     </section>
 
-    <!-- 3. CÓDIGOS -->
+    <!-- 3. CÓDIGOS DE ACCESO -->
     <section id="panel-codes" class="panel">
       <div class="card">
         <h2>Crear código de acceso</h2>
@@ -429,67 +501,144 @@
               <label for="c-max">Usos máximos</label>
               <input id="c-max" type="number" min="1" value="1" required />
             </div>
+            <div>
+              <label for="c-expires">Vencimiento / Duración (opcional)</label>
+              <input id="c-expires" type="date" />
+            </div>
           </div>
           <div class="actions">
             <button type="submit" class="btn btn-primary">Crear código</button>
+            <button type="button" id="toggle-codes-btn" class="btn btn-secondary">Ver códigos creados</button>
           </div>
           <div id="code-msg" class="status-msg"></div>
         </form>
       </div>
-    </section>
 
-    <!-- 4. SUBIR A GITHUB -->
-    <section id="panel-upload" class="panel">
-      <div class="card">
-        <h2>Subir audio (.m4a / .mp3) o portada a GitHub</h2>
-        <form id="upload-form">
-          <div class="grid-2">
-            <div>
-              <label for="u-folder">Carpeta destino en el repo</label>
-              <select id="u-folder">
-                <option value="audio">audio/</option>
-                <option value="img/portadas">img/portadas/</option>
-                <option value="img/glifos">img/glifos/</option>
-              </select>
-            </div>
-            <div>
-              <label for="u-file">Selecciona el archivo</label>
-              <input id="u-file" type="file" required />
-            </div>
-          </div>
-          <div class="actions">
-            <button type="submit" class="btn btn-secondary">Subir a GitHub</button>
-          </div>
-          <div id="upload-msg" class="status-msg"></div>
-          <div id="upload-debug-box" class="debug-box"></div>
-        </form>
+      <div id="codes-list-card" class="card hidden">
+        <h2>Códigos creados</h2>
+        <div id="codes-list" class="item-list"></div>
       </div>
     </section>
   </main>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxcMwxHXitdqj5Mwc0IfWnZyHpoKpM6yC7BBtZCo_I2eRDF39xtxMlqcZh-d40tuqv-/exec";
     let routesCache = [];
+    let pickerMap = null;
+    let pickerMarker = null;
 
-    /* ---------- Navegación por pestañas ---------- */
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    /* ---------- Menú lateral deslizable ---------- */
+    const drawer = document.getElementById("admin-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    const openDrawer = () => { drawer.classList.remove("hidden"); backdrop.classList.remove("hidden"); };
+    const closeDrawer = () => { drawer.classList.add("hidden"); backdrop.classList.add("hidden"); };
+
+    document.getElementById("open-drawer-btn").addEventListener("click", openDrawer);
+    document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll(".drawer-link").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".drawer-link").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.panel)?.classList.add("active");
+        closeDrawer();
+        if (btn.dataset.panel === "panel-stops") {
+          setTimeout(initPickerMap, 120);
+        }
       });
     });
 
-    /* ---------- Cargar rutas (incluye borradores) ---------- */
+    /* ---------- Subida de archivo a GitHub ---------- */
+    async function uploadFileToRepo(file, targetPath) {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "uploadToGitHub",
+          path: targetPath,
+          contentBase64: base64,
+          message: `Upload ${targetPath}`
+        })
+      });
+      const data = await res.json();
+      if (!data || !data.ok) throw new Error((data && data.message) || "Error al subir archivo.");
+      return data.url || data.path;
+    }
+
+    /* ---------- Portada de ruta ---------- */
+    function setCoverMode(mode) {
+      const isColor = mode === "color";
+      document.getElementById("cover-color-panel").classList.toggle("hidden", !isColor);
+      document.getElementById("cover-image-panel").classList.toggle("hidden", isColor);
+      document.getElementById("cover-mode-color").className = `btn btn-sm ${isColor ? "btn-primary" : "btn-outline"}`;
+      document.getElementById("cover-mode-image").className = `btn btn-sm ${!isColor ? "btn-primary" : "btn-outline"}`;
+    }
+
+    function applyCoverPreview(val) {
+      const preview = document.getElementById("cover-preview");
+      document.getElementById("r-cover-url").value = val || "#5E0B2E";
+      if (!val || val.startsWith("#")) {
+        const hex = val || "#5E0B2E";
+        preview.style.backgroundImage = "none";
+        preview.style.backgroundColor = hex;
+        document.getElementById("r-cover-color").value = hex;
+        document.getElementById("cover-color-hex").textContent = hex.toUpperCase();
+        setCoverMode("color");
+      } else {
+        preview.style.backgroundImage = `url("${val}")`;
+        setCoverMode("image");
+      }
+    }
+
+    document.getElementById("cover-mode-color").addEventListener("click", () => {
+      setCoverMode("color");
+      applyCoverPreview(document.getElementById("r-cover-color").value);
+    });
+    document.getElementById("cover-mode-image").addEventListener("click", () => setCoverMode("image"));
+    document.getElementById("r-cover-color").addEventListener("input", (e) => applyCoverPreview(e.target.value));
+    document.getElementById("r-cover-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => { document.getElementById("cover-preview").style.backgroundImage = `url("${ev.target.result}")`; };
+      r.readAsDataURL(f);
+    });
+
+    /* ---------- Mapa Leaflet para Paradas ---------- */
+    function initPickerMap() {
+      if (pickerMap) {
+        pickerMap.invalidateSize();
+        return;
+      }
+      pickerMap = L.map("picker-map").setView([18.9218, -99.2342], 14);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(pickerMap);
+      pickerMap.on("click", (e) => {
+        const lat = Number(e.latlng.lat.toFixed(6));
+        const lng = Number(e.latlng.lng.toFixed(6));
+        document.getElementById("s-lat").value = lat;
+        document.getElementById("s-lng").value = lng;
+        if (pickerMarker) pickerMap.removeLayer(pickerMarker);
+        pickerMarker = L.marker([lat, lng]).addTo(pickerMap);
+      });
+    }
+
+    /* ---------- Cargar rutas ---------- */
     async function loadCatalog() {
       const listEl = document.getElementById("routes-list");
-      listEl.innerHTML = `<p style="opacity:0.7;">Cargando recorridos...</p>`;
-
       try {
         const res = await fetch(`${API_URL}?action=getCatalog&includeDrafts=1`);
         const data = await res.json();
         routesCache = (data && data.ok && Array.isArray(data.routes)) ? data.routes : [];
+        document.getElementById("routes-count-label").textContent = routesCache.length;
         renderRoutesAdmin();
         populateRouteSelects();
       } catch (err) {
@@ -503,92 +652,66 @@
         listEl.innerHTML = `<p>No hay rutas registradas todavía.</p>`;
         return;
       }
-
       listEl.innerHTML = "";
       routesCache.forEach((r) => {
         const isPub = String(r.status || "").toUpperCase() === "PUBLICADO";
         const nextStatus = isPub ? "BORRADOR" : "PUBLICADO";
         const stopsCount = Array.isArray(r.stops) ? r.stops.length : 0;
 
-        const item = document.createElement("div");
-        item.className = "route-item";
-        item.innerHTML = `
-          <div class="route-info">
-            <h3>
-              ${r.title_es || r.title_en || r.id}
-              <span class="badge ${isPub ? "badge-pub" : "badge-draft"}">
-                ${isPub ? "PUBLICADO" : "BORRADOR"}
-              </span>
-            </h3>
-            <div class="route-meta">
-              ID: <strong>${r.id}</strong> • ${stopsCount} paradas • $${r.price_mxn || 0} MXN / $${r.price_usd || 0} USD
-            </div>
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div>
+            <strong>${r.title_es || r.id}<span class="badge ${isPub ? "badge-pub" : "badge-draft"}">${isPub ? "PUBLICADO" : "BORRADOR"}</span></strong>
+            <div class="item-meta">ID: ${r.id} • ${stopsCount} paradas • $${r.price_mxn || 0} MXN</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm ${isPub ? "btn-outline" : "btn-success"}" onclick="toggleStatus('${r.id}', '${nextStatus}')">
               ${isPub ? "Pasar a Borrador" : "Publicar ahora"}
             </button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="fillRouteForm('${r.id}')">
-              Editar
-            </button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="fillRouteForm('${r.id}')">Editar</button>
           </div>
         `;
-        listEl.appendChild(item);
+        listEl.appendChild(row);
       });
     }
 
     function populateRouteSelects() {
-      const sSelect = document.getElementById("s-route-id");
-      const cSelect = document.getElementById("c-route-id");
-      if (sSelect) {
-        sSelect.innerHTML = routesCache.map((r) => `<option value="${r.id}">${r.title_es || r.id} (${r.id})</option>`).join("");
-      }
-      if (cSelect) {
-        cSelect.innerHTML = `<option value="ALL">Todas las rutas (ALL)</option>` +
-          routesCache.map((r) => `<option value="${r.id}">${r.title_es || r.id} (${r.id})</option>`).join("");
-      }
+      const opts = routesCache.map((r) => `<option value="${r.id}">${r.title_es || r.id}</option>`).join("");
+      document.getElementById("s-route-id").innerHTML = opts;
+      document.getElementById("c-route-id").innerHTML = `<option value="ALL">Todas las rutas (ALL)</option>${opts}`;
     }
 
-    /* ---------- Cambio instantáneo BORRADOR <-> PUBLICADO ---------- */
     async function toggleStatus(routeId, newStatus) {
-      try {
-        const url = `${API_URL}?action=toggleRouteStatus&route_id=${encodeURIComponent(routeId)}&status=${encodeURIComponent(newStatus)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data && data.ok) {
-          await loadCatalog();
-        } else {
-          alert("Error: " + ((data && data.message) || "No se pudo cambiar el estado."));
-        }
-      } catch (err) {
-        alert("Error de red al cambiar el estado.");
-      }
+      const res = await fetch(`${API_URL}?action=toggleRouteStatus&route_id=${encodeURIComponent(routeId)}&status=${encodeURIComponent(newStatus)}`);
+      const data = await res.json();
+      if (data && data.ok) await loadCatalog();
+      else alert((data && data.message) || "No se pudo cambiar el estado.");
     }
 
-    /* ---------- Editar / Guardar Ruta ---------- */
     function fillRouteForm(routeId) {
       const r = routesCache.find((x) => String(x.id) === String(routeId));
       if (!r) return;
       document.getElementById("r-id").value = r.id || "";
-      document.getElementById("r-status").value = (r.status === "PUBLICADO") ? "PUBLICADO" : "BORRADOR";
+      document.getElementById("r-status").value = r.status === "PUBLICADO" ? "PUBLICADO" : "BORRADOR";
       document.getElementById("r-title-es").value = r.title_es || "";
       document.getElementById("r-title-en").value = r.title_en || "";
       document.getElementById("r-subtitle-es").value = r.subtitle_es || "";
       document.getElementById("r-subtitle-en").value = r.subtitle_en || "";
       document.getElementById("r-duration").value = r.duration || "";
-      document.getElementById("r-cover").value = r.cover_url || "";
       document.getElementById("r-price-mxn").value = r.price_mxn || 0;
       document.getElementById("r-price-usd").value = r.price_usd || 0;
       document.getElementById("r-desc-es").value = r.desc_es || "";
       document.getElementById("r-desc-en").value = r.desc_en || "";
-      document.getElementById("route-form-title").textContent = `Editando ruta: ${r.id}`;
-      document.getElementById("route-form").scrollIntoView({ behavior: "smooth" });
+      applyCoverPreview(r.cover_url || "#5E0B2E");
+      document.getElementById("route-form-title").textContent = `Editando: ${r.id}`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function resetRouteForm() {
       document.getElementById("route-form").reset();
+      applyCoverPreview("#5E0B2E");
       document.getElementById("route-form-title").textContent = "Crear / Editar Ruta";
-      document.getElementById("route-msg").textContent = "";
     }
 
     document.getElementById("route-form").addEventListener("submit", async (e) => {
@@ -597,25 +720,36 @@
       msg.className = "status-msg";
       msg.textContent = "Guardando ruta...";
 
-      const payload = {
-        action: "saveRoute",
-        id: document.getElementById("r-id").value.trim(),
-        status: document.getElementById("r-status").value,
-        estado: document.getElementById("r-status").value,
-        title_es: document.getElementById("r-title-es").value.trim(),
-        title_en: document.getElementById("r-title-en").value.trim(),
-        subtitle_es: document.getElementById("r-subtitle-es").value.trim(),
-        subtitle_en: document.getElementById("r-subtitle-en").value.trim(),
-        duration: document.getElementById("r-duration").value.trim(),
-        cover_url: document.getElementById("r-cover").value.trim(),
-        price_mxn: Number(document.getElementById("r-price-mxn").value || 0),
-        price_usd: Number(document.getElementById("r-price-usd").value || 0),
-        desc_es: document.getElementById("r-desc-es").value.trim(),
-        desc_en: document.getElementById("r-desc-en").value.trim()
-      };
-
       try {
-        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        const rid = document.getElementById("r-id").value.trim() || `ruta-${Date.now()}`;
+        const coverFile = document.getElementById("r-cover-file").files[0];
+        let coverUrl = document.getElementById("r-cover-url").value.trim();
+
+        if (coverFile) {
+          msg.textContent = "Subiendo portada...";
+          const ext = (coverFile.name.split(".").pop() || "jpg").toLowerCase();
+          coverUrl = await uploadFileToRepo(coverFile, `img/portadas/${rid}.${ext}`);
+        }
+
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "saveRoute",
+            id: rid,
+            status: document.getElementById("r-status").value,
+            estado: document.getElementById("r-status").value,
+            title_es: document.getElementById("r-title-es").value.trim(),
+            title_en: document.getElementById("r-title-en").value.trim(),
+            subtitle_es: document.getElementById("r-subtitle-es").value.trim(),
+            subtitle_en: document.getElementById("r-subtitle-en").value.trim(),
+            duration: document.getElementById("r-duration").value.trim(),
+            cover_url: coverUrl,
+            price_mxn: Number(document.getElementById("r-price-mxn").value || 0),
+            price_usd: Number(document.getElementById("r-price-usd").value || 0),
+            desc_es: document.getElementById("r-desc-es").value.trim(),
+            desc_en: document.getElementById("r-desc-en").value.trim()
+          })
+        });
         const data = await res.json();
         if (data && data.ok) {
           msg.className = "status-msg status-ok";
@@ -627,35 +761,63 @@
         }
       } catch (err) {
         msg.className = "status-msg status-err";
-        msg.textContent = "Error de red al guardar la ruta.";
+        msg.textContent = err.message;
       }
     });
 
-    /* ---------- Guardar Parada ---------- */
+    /* ---------- Paradas (con subida directa de audios) ---------- */
+    document.getElementById("s-audio-es-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      document.getElementById("s-audio-es-label").textContent = f ? `Listo: ${f.name}` : "Sin audio seleccionado";
+    });
+    document.getElementById("s-audio-en-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      document.getElementById("s-audio-en-label").textContent = f ? `Ready: ${f.name}` : "No audio selected";
+    });
+
     document.getElementById("stop-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("stop-msg");
       msg.className = "status-msg";
       msg.textContent = "Guardando parada...";
 
-      const payload = {
-        action: "saveStop",
-        id: document.getElementById("s-id").value.trim(),
-        route_id: document.getElementById("s-route-id").value,
-        orden: Number(document.getElementById("s-orden").value || 1),
-        radio_m: Number(document.getElementById("s-radio").value || 25),
-        name_es: document.getElementById("s-name-es").value.trim(),
-        name_en: document.getElementById("s-name-en").value.trim(),
-        lat: Number(document.getElementById("s-lat").value || 0),
-        lng: Number(document.getElementById("s-lng").value || 0),
-        audio_es: document.getElementById("s-audio-es").value.trim(),
-        audio_en: document.getElementById("s-audio-en").value.trim(),
-        desc_es: document.getElementById("s-desc-es").value.trim(),
-        desc_en: document.getElementById("s-desc-en").value.trim()
-      };
-
       try {
-        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        const rid = document.getElementById("s-route-id").value;
+        const sid = document.getElementById("s-id").value.trim() || `stop-${Date.now()}`;
+        const fEs = document.getElementById("s-audio-es-file").files[0];
+        const fEn = document.getElementById("s-audio-en-file").files[0];
+        let aEs = document.getElementById("s-audio-es").value.trim();
+        let aEn = document.getElementById("s-audio-en").value.trim();
+
+        if (fEs) {
+          msg.textContent = "Subiendo audio ES...";
+          const ext = (fEs.name.split(".").pop() || "m4a").toLowerCase();
+          aEs = await uploadFileToRepo(fEs, `audio/${rid}/${sid}-es.${ext}`);
+        }
+        if (fEn) {
+          msg.textContent = "Subiendo audio EN...";
+          const ext = (fEn.name.split(".").pop() || "m4a").toLowerCase();
+          aEn = await uploadFileToRepo(fEn, `audio/${rid}/${sid}-en.${ext}`);
+        }
+
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "saveStop",
+            id: sid,
+            route_id: rid,
+            orden: Number(document.getElementById("s-orden").value || 1),
+            radio_m: Number(document.getElementById("s-radio").value || 25),
+            name_es: document.getElementById("s-name-es").value.trim(),
+            name_en: document.getElementById("s-name-en").value.trim(),
+            lat: Number(document.getElementById("s-lat").value || 0),
+            lng: Number(document.getElementById("s-lng").value || 0),
+            audio_es: aEs,
+            audio_en: aEn,
+            desc_es: document.getElementById("s-desc-es").value.trim(),
+            desc_en: document.getElementById("s-desc-en").value.trim()
+          })
+        });
         const data = await res.json();
         if (data && data.ok) {
           msg.className = "status-msg status-ok";
@@ -667,92 +829,109 @@
         }
       } catch (err) {
         msg.className = "status-msg status-err";
-        msg.textContent = "Error de red al guardar la parada.";
+        msg.textContent = err.message;
       }
     });
 
-    /* ---------- Crear Código ---------- */
+    /* ---------- Códigos de acceso (ver, editar duración/usos y eliminar) ---------- */
     document.getElementById("code-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("code-msg");
       msg.className = "status-msg";
       msg.textContent = "Creando código...";
 
-      const payload = {
-        action: "createCode",
-        code: document.getElementById("c-code").value.trim().toUpperCase(),
-        route_id: document.getElementById("c-route-id").value,
-        max_uses: Number(document.getElementById("c-max").value || 1)
-      };
-
-      try {
-        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
-        const data = await res.json();
-        if (data && data.ok) {
-          msg.className = "status-msg status-ok";
-          msg.textContent = data.message || "Código creado.";
-          document.getElementById("code-form").reset();
-        } else {
-          msg.className = "status-msg status-err";
-          msg.textContent = (data && data.message) || "Error al crear código.";
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "createCode",
+          code: document.getElementById("c-code").value.trim().toUpperCase(),
+          route_id: document.getElementById("c-route-id").value,
+          max_uses: Number(document.getElementById("c-max").value || 1),
+          expires_at: document.getElementById("c-expires").value || ""
+        })
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        msg.className = "status-msg status-ok";
+        msg.textContent = data.message || "Código creado.";
+        document.getElementById("code-form").reset();
+        if (!document.getElementById("codes-list-card").classList.contains("hidden")) {
+          loadCodesList();
         }
-      } catch (err) {
+      } else {
         msg.className = "status-msg status-err";
-        msg.textContent = "Error de red al crear código.";
+        msg.textContent = (data && data.message) || "Error al crear código.";
       }
     });
 
-    /* ---------- Subir archivo a GitHub ---------- */
-    document.getElementById("upload-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fileInput = document.getElementById("u-file");
-      const folder = document.getElementById("u-folder").value;
-      const msg = document.getElementById("upload-msg");
-      const debugBox = document.getElementById("upload-debug-box");
-      const file = fileInput.files[0];
-
-      if (!file) return;
-      msg.className = "status-msg";
-      msg.textContent = "Subiendo archivo a GitHub...";
-      debugBox.style.display = "none";
-
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64 = String(reader.result || "").split(",")[1] || "";
-        const safeName = file.name.replace(/\s+/g, "-").toLowerCase();
-        const path = `${folder}/${safeName}`;
-
-        try {
-          const res = await fetch(API_URL, {
-            method: "POST",
-            body: JSON.stringify({
-              action: "uploadToGitHub",
-              path: path,
-              contentBase64: base64,
-              message: `Upload ${path}`
-            })
-          });
-          const data = await res.json();
-          if (data && data.ok) {
-            msg.className = "status-msg status-ok";
-            msg.textContent = "Archivo subido con éxito.";
-            debugBox.style.display = "block";
-            debugBox.textContent = `Ruta: ${data.path}\nURL: ${data.url}`;
-          } else {
-            msg.className = "status-msg status-err";
-            msg.textContent = (data && data.message) || "Error al subir a GitHub.";
-            debugBox.style.display = "block";
-            debugBox.textContent = JSON.stringify(data, null, 2);
-          }
-        } catch (err) {
-          msg.className = "status-msg status-err";
-          msg.textContent = "Error de red al subir el archivo.";
-        }
-      };
-      reader.readAsDataURL(file);
+    document.getElementById("toggle-codes-btn").addEventListener("click", async () => {
+      const card = document.getElementById("codes-list-card");
+      card.classList.toggle("hidden");
+      if (!card.classList.contains("hidden")) await loadCodesList();
     });
 
-    /* ---------- Arranque ---------- */
+    async function loadCodesList() {
+      const list = document.getElementById("codes-list");
+      list.innerHTML = `<p style="opacity:0.7;">Cargando códigos...</p>`;
+      const res = await fetch(`${API_URL}?action=getCodes`);
+      const data = await res.json();
+      const codes = (data && data.ok && Array.isArray(data.codes)) ? data.codes : [];
+
+      if (!codes.length) {
+        list.innerHTML = `<p>No hay códigos creados todavía.</p>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      codes.forEach((c) => {
+        const expText = c.expires_at ? String(c.expires_at).slice(0, 10) : "Sin vencimiento";
+        const createdText = c.created_at ? String(c.created_at).slice(0, 10) : "—";
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div>
+            <strong>${c.code}</strong>
+            <div class="item-meta">
+              Ruta: ${c.route_id || "ALL"} • Usos: <strong>${c.used_count || 0} / ${c.max_uses || 1}</strong> • Creado: ${createdText} • Vence: ${expText}
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-sm btn-outline" onclick="editCodeExpiry('${c.code}', '${c.expires_at || ""}', ${Number(c.max_uses || 1)})">Editar duración</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteCode('${c.code}')">Eliminar</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    async function editCodeExpiry(code, currentExp, currentMax) {
+      const newExp = prompt(`Nueva fecha de vencimiento para ${code} (formato AAAA-MM-DD, o vacío para quitar vencimiento):`, currentExp ? String(currentExp).slice(0, 10) : "");
+      if (newExp === null) return;
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "updateCode",
+          code: code,
+          expires_at: newExp.trim(),
+          max_uses: currentMax
+        })
+      });
+      const data = await res.json();
+      if (data && data.ok) await loadCodesList();
+      else alert((data && data.message) || "No se pudo actualizar el código.");
+    }
+
+    async function deleteCode(code) {
+      if (!confirm(`¿Seguro que deseas eliminar el código "${code}"?`)) return;
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "deleteCode", code: code })
+      });
+      const data = await res.json();
+      if (data && data.ok) await loadCodesList();
+      else alert((data && data.message) || "No se pudo eliminar el código.");
+    }
+
     loadCatalog();
   </script>
 </body>
