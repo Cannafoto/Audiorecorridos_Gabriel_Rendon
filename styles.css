@@ -1050,4 +1050,8 @@ body.dock-open {
 body.theme-azul .glyph-img,
 body.theme-grana .glyph-img {
   filter: brightness(0) invert(1);
+.tonal-result-card.theme-cochinilla #tonal-img,
+.tonal-result-card.theme-anil #tonal-img {
+  filter: brightness(0) invert(1);
+}
 }
