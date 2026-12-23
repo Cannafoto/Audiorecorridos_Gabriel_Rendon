@@ -307,7 +307,7 @@ async function fetchRoutes() {
   if (grid) grid.innerHTML = `<p style="opacity:0.7;">${t("loadingRoutes")}</p>`;
 
   try {
-    const res = await fetch(`${API_URL}?action=getCatalog&includeDrafts=1`);
+   const res = await fetch(`${API_URL}?action=getCatalog&includeDrafts=0`);
     const data = await res.json();
     state.routes = (data && data.ok && Array.isArray(data.routes)) ? data.routes : [];
     renderRoutes();
