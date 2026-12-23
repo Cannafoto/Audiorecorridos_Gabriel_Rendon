@@ -524,6 +524,7 @@
               </div>
             </div>
             <div class="btn-row">
+              <div id="upload-debug-box" style="display:none; width:100%; padding:10px 12px; border-radius:10px; font-size:0.8rem; font-weight:600; margin-bottom:8px; background:#F5EFE6; border:1px solid #DFD3C3; color:#241914;"></div>
               <button type="submit" class="btn btn-primary">Guardar Parada</button>
               <button type="button" id="stop-reset-btn" class="btn btn-secondary">Limpiar</button>
             </div>
@@ -1056,55 +1057,70 @@
 
     /* Guardado de Parada (sube audios ES/EN a GitHub si se eligieron archivos) */
     document.getElementById("stop-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const stopRouteId = document.getElementById("s-route-id").value;
-        const stopId = document.getElementById("s-id").value.trim();
-        const audioEsFile = document.getElementById("s-audio-es-file").files[0];
-        const audioEnFile = document.getElementById("s-audio-en-file").files[0];
-        let audioEsUrl = document.getElementById("s-audio-es").value.trim();
-        let audioEnUrl = document.getElementById("s-audio-en").value.trim();
+  e.preventDefault();
+  const debugBox = document.getElementById("upload-debug-box");
+  const logStep = (msg, isError = false) => {
+    debugBox.style.display = "block";
+    debugBox.textContent = msg;
+    debugBox.style.background = isError ? "#FCE8E6" : "#E8F5E9";
+    debugBox.style.borderColor = isError ? "#A33638" : "#1E7E4E";
+    debugBox.style.color = isError ? "#A33638" : "#1E7E4E";
+  };
 
-        if (audioEsFile) {
-          showToast("Subiendo audio ES a GitHub...");
-          const ext = (audioEsFile.name.split(".").pop() || "mp3").toLowerCase();
-          audioEsUrl = await uploadFileToRepo(audioEsFile, `audio/${stopRouteId}/${stopId}-es.${ext}`);
-        }
-        if (audioEnFile) {
-          showToast("Subiendo audio EN a GitHub...");
-          const ext = (audioEnFile.name.split(".").pop() || "mp3").toLowerCase();
-          audioEnUrl = await uploadFileToRepo(audioEnFile, `audio/${stopRouteId}/${stopId}-en.${ext}`);
-        }
+  try {
+    const stopRouteId = document.getElementById("s-route-id").value;
+    const stopId = document.getElementById("s-id").value.trim();
+    const audioEsFile = document.getElementById("s-audio-es-file").files[0];
+    const audioEnFile = document.getElementById("s-audio-en-file").files[0];
+    let audioEsUrl = document.getElementById("s-audio-es").value.trim();
+    let audioEnUrl = document.getElementById("s-audio-en").value.trim();
 
-        const payload = {
-          id: stopId,
-          route_id: stopRouteId,
-          orden: Number(document.getElementById("s-orden").value || 1),
-          radio_m: Number(document.getElementById("s-radio").value || 25),
-          lat: Number(document.getElementById("s-lat").value),
-          lng: Number(document.getElementById("s-lng").value),
-          name_es: document.getElementById("s-name-es").value.trim(),
-          name_en: document.getElementById("s-name-en").value.trim(),
-          desc_es: document.getElementById("s-desc-es").value.trim(),
-          desc_en: document.getElementById("s-desc-en").value.trim(),
-          audio_es: audioEsUrl,
-          audio_en: audioEnUrl
-        };
-        const res = await apiPost("saveStop", payload);
-        if (res.ok) {
-          showToast("Parada guardada");
-          document.getElementById("stop-form").reset();
-          document.getElementById("s-audio-es-label").textContent = "Sin audio seleccionado";
-          document.getElementById("s-audio-en-label").textContent = "No audio selected";
-          document.getElementById("stop-form-title").textContent = "Nueva Parada";
-          await loadAdminData();
-        } else {
-          showToast(res.error || "Error al guardar parada", "error");
-        }
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    });
+    if (audioEsFile) {
+      logStep(`1/3 Subiendo audio ES (${(audioEsFile.size / 1048576).toFixed(2)} MB)... no cierres la app`);
+      const ext = (audioEsFile.name.split(".").pop() || "m4a").toLowerCase();
+      audioEsUrl = await uploadFileToRepo(audioEsFile, `audio/${stopRouteId}/${stopId}-es.${ext}`);
+      logStep(`✅ Audio ES subido: ${audioEsUrl}`);
+    }
+
+    if (audioEnFile) {
+      logStep(`2/3 Subiendo audio EN (${(audioEnFile.size / 1048576).toFixed(2)} MB)... no cierres la app`);
+      const ext = (audioEnFile.name.split(".").pop() || "m4a").toLowerCase();
+      audioEnUrl = await uploadFileToRepo(audioEnFile, `audio/${stopRouteId}/${stopId}-en.${ext}`);
+      logStep(`✅ Audio EN subido: ${audioEnUrl}`);
+    }
+
+    logStep("3/3 Guardando parada en Google Sheets...");
+    const payload = {
+      id: stopId,
+      route_id: stopRouteId,
+      orden: Number(document.getElementById("s-orden").value || 1),
+      radio_m: Number(document.getElementById("s-radio").value || 25),
+      lat: Number(document.getElementById("s-lat").value),
+      lng: Number(document.getElementById("s-lng").value),
+      name_es: document.getElementById("s-name-es").value.trim(),
+      name_en: document.getElementById("s-name-en").value.trim(),
+      desc_es: document.getElementById("s-desc-es").value.trim(),
+      desc_en: document.getElementById("s-desc-en").value.trim(),
+      audio_es: audioEsUrl,
+      audio_en: audioEnUrl
+    };
+
+    const res = await apiPost("saveStop", payload);
+    if (res.ok) {
+      logStep("✅ ¡Parada y audios guardados correctamente!");
+      showToast("Parada guardada");
+      document.getElementById("stop-form").reset();
+      document.getElementById("s-audio-es-label").textContent = "Sin audio seleccionado";
+      document.getElementById("s-audio-en-label").textContent = "No audio selected";
+      document.getElementById("stop-form-title").textContent = "Nueva Parada";
+      await loadAdminData();
+    } else {
+      logStep(`❌ Error al guardar en Sheets: ${res.error || "Desconocido"}`, true);
+    }
+  } catch (err) {
+    logStep(`❌ Error: ${err.message}`, true);
+  }
+});
 
     document.getElementById("stop-reset-btn").addEventListener("click", () => {
       document.getElementById("stop-form").reset();
