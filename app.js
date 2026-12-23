@@ -1,10 +1,15 @@
 /**
  * Hosts around Oaxaca — app.js
- * Conectado a index.html y Google Sheets (Apps Script).
+ * Conectado a index.html, Google Sheets (Apps Script) y GitHub.
+ * Incluye: validación de códigos, simulador de pago, GPS bajo demanda,
+ * reproductor HTML5 real (reinicio a 0:00 al cambiar idioma) y Nombre Calendárico.
  */
 
 const API_URL = "https://script.google.com/macros/s/AKfycbxcMwxHXitdqj5Mwc0IfWnZyHpoKpM6yC7BBtZCo_I2eRDF39xtxMlqcZh-d40tuqv-/exec";
-const WHATSAPP_NUMBER = "529510000000"; // Cambia por el número real de Gabriel
+
+const WHATSAPP_NUMBER = "529511277155";
+const SPOTIFY_PODCAST_URL = "https://open.spotify.com/show/7BpJ1itoPi8gdVQYtOlhi8?si=44dc611022aa4981";
+const SPOTIFY_PLAYLIST_URL = "https://open.spotify.com/playlist/6b6Wprdm0Jtfig7j030E6X?si=de15e65f600f4e2a";
 
 const WHATSAPP_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.12c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.1-1.83-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.47.27-.29.6-.36.8-.36h.58c.19 0 .44-.07.68.52.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>`;
 
@@ -22,7 +27,7 @@ const I18N = {
     availableTours: "Recorridos Disponibles",
     backFloating: "Recorridos",
     interactiveMap: "Mapa & Geovallas GPS",
-    gpsStandby: "GPS en espera • Toca una parada o simula tu ubicación",
+    gpsStandby: "GPS en espera • Actívalo cuando inicies tu recorrido",
     autoPlayGps: "Auto-Audio GPS",
     simLabel: "Simulador de llegada GPS (Demo):",
     stopsHeading: "Paradas del Recorrido",
@@ -31,11 +36,45 @@ const I18N = {
     loadingRoutes: "Cargando recorridos...",
     noRoutes: "No hay recorridos disponibles por el momento.",
     stops: "paradas",
+    unlockedBadge: "✓ Desbloqueado",
+    lockedTitle: "Recorrido bloqueado",
+    lockedDesc: "Ingresa tu código de acceso o realiza el pago para escuchar las audioguías y activar el GPS automático.",
+    unlockBtn: "Desbloquear",
+    unlockedTitle: "Acceso completo activo",
+    unlockedDesc: "Ya puedes escuchar todas las paradas y activar el interruptor de Auto-Audio GPS.",
+    unlockFirstMsg: "Desbloquea este recorrido para reproducir el audio.",
     audioOnlyEs: "Audio disponible solo en español",
     audioOnlyEn: "Audio disponible solo en inglés",
     noAudioStop: "Esta parada aún no tiene audio cargado.",
     gpsActive: "GPS activo — precisión:",
-    gpsDenied: "Permiso de ubicación denegado."
+    gpsDenied: "Permiso de ubicación denegado.",
+    validatingCode: "Validando código...",
+    simPayOk: "Pago simulado exitoso. ¡Recorrido desbloqueado!",
+    calKicker: "COSMOVISIÓN MESOAMERICANA",
+    calTitle: "Tu Nombre Calendárico",
+    calDesc: "Descubre el numeral, signo, trecena, año solar y señor de la noche según la cuenta sagrada (Tonalpohualli) y el calendario solar (Xiuhpohualli).",
+    calDayLabel: "Día",
+    calMonthLabel: "Mes",
+    calYearLabel: "Año",
+    calCorrLabel: "Correlación calendárica",
+    calSubmitBtn: "Calcular Nombre Calendárico",
+    lblTonalli: "Tonalli",
+    subTonalli: "Día",
+    lblTrecena: "Trecena",
+    subTrecena: "Periodo de 13 días",
+    lblXihuitl: "Xihuitl",
+    subXihuitl: "Año solar",
+    lblYoaltecuhtli: "Yoaltecuhtli",
+    subYoaltecuhtli: "Señor de la noche",
+    lblXiuhpohualli: "Xiuhpohualli",
+    subXiuhpohualli: "Calendario de 365 días",
+    calExplainHeading: "Significado de este día",
+    themePickerLabel: "Estilo para guardar o compartir:",
+    themeCochinilla: "Grana cochinilla",
+    themeAnil: "Azul añil",
+    themePergamino: "Pergamino",
+    shareBtn: "Compartir / Guardar imagen",
+    viewToursCta: "Ver recorridos"
   },
   en: {
     headerSub: "by Gabo Rendón",
@@ -50,7 +89,7 @@ const I18N = {
     availableTours: "Available Tours",
     backFloating: "Tours",
     interactiveMap: "Map & GPS Geofences",
-    gpsStandby: "GPS standby • Tap a stop or simulate your location",
+    gpsStandby: "GPS standby • Turn it on when you start your tour",
     autoPlayGps: "Auto-Audio GPS",
     simLabel: "GPS arrival simulator (Demo):",
     stopsHeading: "Tour Stops",
@@ -59,16 +98,96 @@ const I18N = {
     loadingRoutes: "Loading tours...",
     noRoutes: "No tours available at the moment.",
     stops: "stops",
+    unlockedBadge: "✓ Unlocked",
+    lockedTitle: "Tour locked",
+    lockedDesc: "Enter your access code or complete payment to listen to the audio guides and enable Auto-Audio GPS.",
+    unlockBtn: "Unlock",
+    unlockedTitle: "Full access active",
+    unlockedDesc: "You can now listen to every stop and turn on Auto-Audio GPS.",
+    unlockFirstMsg: "Unlock this tour to play the audio.",
     audioOnlyEs: "Audio available in Spanish only",
     audioOnlyEn: "Audio available in English only",
     noAudioStop: "This stop doesn't have an audio file yet.",
     gpsActive: "GPS active — accuracy:",
-    gpsDenied: "Location permission denied."
+    gpsDenied: "Location permission denied.",
+    validatingCode: "Validating code...",
+    simPayOk: "Simulated payment successful. Tour unlocked!",
+    calKicker: "MESOAMERICAN COSMOVISION",
+    calTitle: "Your Calendar Name",
+    calDesc: "Discover your number, day sign, trecena, solar year, and lord of the night according to the sacred count (Tonalpohualli) and solar calendar (Xiuhpohualli).",
+    calDayLabel: "Day",
+    calMonthLabel: "Month",
+    calYearLabel: "Year",
+    calCorrLabel: "Calendar correlation",
+    calSubmitBtn: "Calculate Calendar Name",
+    lblTonalli: "Tonalli",
+    subTonalli: "Day",
+    lblTrecena: "Trecena",
+    subTrecena: "13-day period",
+    lblXihuitl: "Xihuitl",
+    subXihuitl: "Solar year",
+    lblYoaltecuhtli: "Yoaltecuhtli",
+    subYoaltecuhtli: "Lord of the night",
+    lblXiuhpohualli: "Xiuhpohualli",
+    subXiuhpohualli: "365-day calendar",
+    calExplainHeading: "Meaning of this day",
+    themePickerLabel: "Style to save or share:",
+    themeCochinilla: "Cochineal red",
+    themeAnil: "Indigo blue",
+    themePergamino: "Parchment",
+    shareBtn: "Share / Save image",
+    viewToursCta: "View tours"
   }
 };
 
+/* ---------- Datos para la calculadora del Nombre Calendárico ---------- */
+const TONAL_NUMERALS = [
+  "", "Ce (1)", "Ome (2)", "Yei (3)", "Nahui (4)", "Macuilli (5)",
+  "Chicuace (6)", "Chicome (7)", "Chicuei (8)", "Chiconahui (9)",
+  "Mahtlactli (10)", "Mahtlactli once (11)", "Mahtlactli omome (12)", "Mahtlactli omey (13)"
+];
+
+const TONAL_SIGNS = [
+  { nahuatl: "Cipactli", es: "Lagarto", en: "Crocodile", file: "cipactli.png", desc_es: "Principio creador, fuerza primordial, fertilidad e inicio de nuevos ciclos.", desc_en: "Creative principle, primordial strength, fertility, and new beginnings." },
+  { nahuatl: "Ehecatl", es: "Viento", en: "Wind", file: "ehecatl.png", desc_es: "Movimiento, aliento de vida, comunicación, cambio y libertad.", desc_en: "Movement, breath of life, communication, change, and freedom." },
+  { nahuatl: "Calli", es: "Casa", en: "House", file: "calli.png", desc_es: "Resguardo, introspección, familia, estabilidad y descanso del espíritu.", desc_en: "Shelter, introspection, family, stability, and rest for the spirit." },
+  { nahuatl: "Cuetzpalin", es: "Lagartija", en: "Lizard", file: "cuetzpalin.png", desc_es: "Agilidad, vitalidad, regeneración y energía de abundancia.", desc_en: "Agility, vitality, regeneration, and abundant energy." },
+  { nahuatl: "Coatl", es: "Serpiente", en: "Serpent", file: "coatl.png", desc_es: "Sabiduría profunda, intuición, conexión con la tierra y transformación.", desc_en: "Deep wisdom, intuition, connection to the earth, and transformation." },
+  { nahuatl: "Miquiztli", es: "Muerte", en: "Death", file: "miquiztli.png", desc_es: "Cierre de ciclos, renacimiento, calma ante los cambios y claridad interior.", desc_en: "Closing of cycles, rebirth, calm through change, and inner clarity." },
+  { nahuatl: "Mazatl", es: "Venado", en: "Deer", file: "mazatl.png", desc_es: "Sensibilidad, armonía con la naturaleza, paso firme y búsqueda espiritual.", desc_en: "Sensitivity, harmony with nature, steady path, and spiritual quest." },
+  { nahuatl: "Tochtli", es: "Conejo", en: "Rabbit", file: "tochtli.png", desc_es: "Alegría, comunidad, fertilidad, ingenio y disfrute de la vida.", desc_en: "Joy, community, fertility, wit, and appreciation of life." },
+  { nahuatl: "Atl", es: "Agua", en: "Water", file: "atl.png", desc_es: "Fluidez, purificación, emociones profundas y capacidad de adaptación.", desc_en: "Fluidity, purification, deep emotions, and adaptability." },
+  { nahuatl: "Itzcuintli", es: "Perro", en: "Dog", file: "itzcuintli.png", desc_es: "Lealtad, guía fiel, nobleza, protección y entrega sincera.", desc_en: "Loyalty, faithful guide, nobility, protection, and sincere devotion." },
+  { nahuatl: "Ozomatli", es: "Mono", en: "Monkey", file: "ozomatli.png", desc_es: "Arte, juego, creatividad, música, humor y destreza manual.", desc_en: "Art, play, creativity, music, humor, and manual skill." },
+  { nahuatl: "Malinalli", es: "Hierba", en: "Grass", file: "malinalli.png", desc_es: "Resistencia, flexibilidad ante la adversidad, sanación y constancia.", desc_en: "Resilience, flexibility through adversity, healing, and perseverance." },
+  { nahuatl: "Acatl", es: "Caña", en: "Reed", file: "acatl.png", desc_es: "Rectitud, liderazgo, justicia, crecimiento firme y orientación.", desc_en: "Uprightness, leadership, justice, steady growth, and direction." },
+  { nahuatl: "Ocelotl", es: "Jaguar", en: "Jaguar", file: "ocelotl.png", desc_es: "Valentía, fuerza interior, misterio nocturno y protección.", desc_en: "Courage, inner strength, nocturnal mystery, and protection." },
+  { nahuatl: "Cuauhtli", es: "Águila", en: "Eagle", file: "cuauhtli.png", desc_es: "Visión elevada, claridad mental, determinación y libertad solar.", desc_en: "Elevated vision, mental clarity, determination, and solar freedom." },
+  { nahuatl: "Cozcacuauhtli", es: "Zopilote", en: "Vulture", file: "cozcacuauhtli.png", desc_es: "Sabiduría anciana, paciencia, limpieza energética y larga perspectiva.", desc_en: "Elder wisdom, patience, energetic cleansing, and long perspective." },
+  { nahuatl: "Ollin", es: "Movimiento", en: "Movement", file: "ollin.png", desc_es: "Equilibrio en el cambio, energía dinámica, conciencia y acción.", desc_en: "Balance in change, dynamic energy, awareness, and action." },
+  { nahuatl: "Tecpatl", es: "Pedernal", en: "Flint", file: "tecpatl.png", desc_es: "Verdad cortante, discernimiento, lucidez y poder de decisión.", desc_en: "Sharp truth, discernment, lucidity, and power of decision." },
+  { nahuatl: "Quiahuitl", es: "Lluvia", en: "Rain", file: "quiahuitl.png", desc_es: "Renovación, sensibilidad, bendición fértil y fuerza purificadora.", desc_en: "Renewal, sensitivity, fertile blessing, and purifying force." },
+  { nahuatl: "Xochitl", es: "Flor", en: "Flower", file: "xochitl.png", desc_es: "Belleza, expresión artística, plenitud, afecto y armonía.", desc_en: "Beauty, artistic expression, fullness, affection, and harmony." }
+];
+
+const NIGHT_LORDS = [
+  "Xiuhteuctli", "Tezcatlipoca", "Piltzintecuhtli", "Centeotl",
+  "Mictlantecuhtli", "Chalchiuhtlicue", "Tlazolteotl", "Tepeyollotl", "Tlaloc"
+];
+
+const VEINTENAS = [
+  "Atlcahualo", "Tlacaxipehualiztli", "Tozoztontli", "Hueytozoztli", "Toxcatl",
+  "Etzalcualiztli", "Tecuilhuitontli", "Hueytecuilhuitl", "Tlaxochimaco", "Xocotlhuetzi",
+  "Ochpaniztli", "Teotleco", "Tepeilhuitl", "Quecholli", "Panquetzaliztli",
+  "Atemoztli", "Tititl", "Izcalli", "Nemontemi"
+];
+
+const YEAR_BEARERS = ["Calli", "Tochtli", "Acatl", "Tecpatl"];
+
+/* ---------- Estado global ---------- */
 const state = {
   lang: localStorage.getItem("hao_lang") || "",
+  unlockedRoutes: new Set(JSON.parse(localStorage.getItem("hao_unlocked_routes") || "[]")),
   routes: [],
   activeRoute: null,
   activeStopIndex: 0,
@@ -83,6 +202,15 @@ const state = {
 function t(key) {
   const lang = state.lang || "es";
   return (I18N[lang] && I18N[lang][key]) || key;
+}
+
+function isRouteUnlocked(routeId) {
+  return state.unlockedRoutes.has(String(routeId));
+}
+
+function markRouteUnlocked(routeId) {
+  state.unlockedRoutes.add(String(routeId));
+  localStorage.setItem("hao_unlocked_routes", JSON.stringify([...state.unlockedRoutes]));
 }
 
 function whatsappLink(text) {
@@ -114,7 +242,11 @@ function showView(viewId) {
     if (el) el.classList.toggle("hidden", id !== viewId);
   });
   closeMenu();
-  if (viewId === "view-tour") {
+  if (viewId !== "view-tour") {
+    stopGpsTracking();
+    const gpsToggle = document.getElementById("auto-gps-toggle");
+    if (gpsToggle) gpsToggle.checked = false;
+  } else {
     setTimeout(() => initTourMap(), 120);
   }
 }
@@ -148,6 +280,12 @@ function applyTranslations() {
   const toggleBtn = document.getElementById("toggle-lang-btn");
   if (toggleBtn) toggleBtn.textContent = lang === "es" ? "EN" : "ES";
 
+  const podLink = document.getElementById("menu-spotify-podcast");
+  if (podLink) podLink.href = SPOTIFY_PODCAST_URL;
+
+  const playLink = document.getElementById("menu-spotify-playlist");
+  if (playLink) playLink.href = SPOTIFY_PLAYLIST_URL;
+
   const waMenu = document.getElementById("menu-whatsapp-cta");
   if (waMenu) {
     waMenu.href = whatsappLink("Hola, necesito ayuda con Hosts around Oaxaca");
@@ -157,8 +295,9 @@ function applyTranslations() {
   renderRoutes();
   if (state.activeRoute) {
     renderTourDetail(state.activeRoute);
-    const wasPlaying = state.isPlaying;
-    loadStopAudio(state.activeStopIndex, wasPlaying);
+    if (isRouteUnlocked(state.activeRoute.id) && state.isPlaying) {
+      loadStopAudio(state.activeStopIndex, true);
+    }
   }
 }
 
@@ -198,6 +337,7 @@ function renderRoutes() {
     const desc = lang === "en" ? (r.desc_en || r.desc_es) : (r.desc_es || r.desc_en);
     const stopsCount = Array.isArray(r.stops) ? r.stops.length : 0;
     const price = lang === "en" ? `$${r.price_usd || 0} USD` : `$${r.price_mxn || 0} MXN`;
+    const unlocked = isRouteUnlocked(r.id);
 
     const coverStyle = r.cover_url && !String(r.cover_url).startsWith("#")
       ? `background-image: linear-gradient(180deg, rgba(20,10,15,0.35), rgba(20,10,15,0.72)), url('${r.cover_url}'); background-size: cover; background-position: center;`
@@ -210,6 +350,7 @@ function renderRoutes() {
         <div class="route-tags">
           ${r.duration ? `<span class="pill">⏱ ${r.duration}</span>` : ""}
           <span class="pill">${stopsCount} ${t("stops")}</span>
+          ${unlocked ? `<span class="pill unlocked">${t("unlockedBadge")}</span>` : ""}
         </div>
         <span style="font-size:0.72rem; letter-spacing:0.14em; font-weight:700; opacity:0.9;">HOSTS AROUND OAXACA</span>
       </div>
@@ -247,6 +388,8 @@ function renderRoutes() {
 
 function renderTourDetail(route) {
   const lang = state.lang || "es";
+  const unlocked = isRouteUnlocked(route.id);
+
   const headerCard = document.getElementById("tour-header-card");
   if (headerCard) {
     const title = lang === "en" ? (route.title_en || route.title_es) : (route.title_es || route.title_en);
@@ -261,6 +404,28 @@ function renderTourDetail(route) {
         ${route.custom_es ? `<div class="meta-box"><strong>✨ Ritmo</strong>${lang === "en" ? (route.custom_en || route.custom_es) : route.custom_es}</div>` : ""}
       </div>
     `;
+  }
+
+  const accessPanel = document.getElementById("access-panel");
+  if (accessPanel) {
+    if (unlocked) {
+      accessPanel.innerHTML = `
+        <div>
+          <strong>${t("unlockedTitle")}</strong>
+          <div style="font-size:0.82rem; opacity:0.88;">${t("unlockedDesc")}</div>
+        </div>
+        <span class="pill unlocked">${t("unlockedBadge")}</span>
+      `;
+    } else {
+      accessPanel.innerHTML = `
+        <div>
+          <strong>🔒 ${t("lockedTitle")}</strong>
+          <div style="font-size:0.82rem; opacity:0.88;">${t("lockedDesc")}</div>
+        </div>
+        <button id="open-unlock-modal-btn" class="btn-primary" style="background:#F5EFE6; color:#1D3557;">${t("unlockBtn")}</button>
+      `;
+      document.getElementById("open-unlock-modal-btn")?.addEventListener("click", () => openUnlockModal(route));
+    }
   }
 
   const stopsList = document.getElementById("stops-list");
@@ -280,9 +445,15 @@ function renderTourDetail(route) {
           <h4>${name}</h4>
           <p>${desc || ""}</p>
         </div>
-        <button class="stop-play-btn" data-idx="${idx}">▶</button>
+        <button class="stop-play-btn ${unlocked ? "" : "cta-unlock"}" data-idx="${idx}">${unlocked ? "▶" : "🔒"}</button>
       `;
-      el.querySelector(".stop-play-btn").addEventListener("click", () => loadStopAudio(idx, true));
+      el.querySelector(".stop-play-btn").addEventListener("click", () => {
+        if (!unlocked) {
+          openUnlockModal(route);
+          return;
+        }
+        loadStopAudio(idx, true);
+      });
       stopsList.appendChild(el);
     });
   }
@@ -293,9 +464,79 @@ function renderTourDetail(route) {
       const b = document.createElement("button");
       b.className = "sim-btn";
       b.textContent = `#${idx + 1}`;
-      b.addEventListener("click", () => loadStopAudio(idx, true));
+      b.addEventListener("click", () => {
+        if (!unlocked) {
+          openUnlockModal(route);
+          return;
+        }
+        loadStopAudio(idx, true);
+      });
       simButtons.appendChild(b);
     });
+  }
+}
+
+/* ---------- Modal de desbloqueo y Simulador de Pago ---------- */
+function openUnlockModal(route) {
+  const modal = document.getElementById("unlock-modal");
+  if (!modal) return;
+  const lang = state.lang || "es";
+  const titleEl = document.getElementById("modal-route-title");
+  if (titleEl) titleEl.textContent = lang === "en" ? (route.title_en || route.title_es) : (route.title_es || route.title_en);
+
+  const priceTag = document.getElementById("modal-price-tag");
+  if (priceTag) priceTag.textContent = lang === "en" ? `$${route.price_usd || 0} USD` : `$${route.price_mxn || 0} MXN`;
+
+  const fb = document.getElementById("code-feedback");
+  if (fb) fb.textContent = "";
+
+  const input = document.getElementById("access-code-input");
+  if (input) input.value = "";
+
+  modal.classList.remove("hidden");
+}
+
+function closeUnlockModal() {
+  document.getElementById("unlock-modal")?.classList.add("hidden");
+}
+
+async function redeemAccessCode() {
+  if (!state.activeRoute) return;
+  const input = document.getElementById("access-code-input");
+  const fb = document.getElementById("code-feedback");
+  const code = (input?.value || "").trim().toUpperCase();
+  if (!code) return;
+
+  if (fb) {
+    fb.style.color = "var(--tinta-suave)";
+    fb.textContent = t("validatingCode");
+  }
+
+  try {
+    const url = `${API_URL}?action=validateCode&code=${encodeURIComponent(code)}&route_id=${encodeURIComponent(state.activeRoute.id)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data && data.ok) {
+      if (fb) {
+        fb.style.color = "var(--verde-wa)";
+        fb.textContent = data.message || "Código activado correctamente.";
+      }
+      markRouteUnlocked(state.activeRoute.id);
+      renderTourDetail(state.activeRoute);
+      renderRoutes();
+      setTimeout(() => closeUnlockModal(), 900);
+    } else {
+      if (fb) {
+        fb.style.color = "var(--rojo-mural)";
+        fb.textContent = (data && data.message) || "Código no válido o inactivo.";
+      }
+    }
+  } catch (err) {
+    if (fb) {
+      fb.style.color = "var(--rojo-mural)";
+      fb.textContent = "Error al validar el código. Intenta de nuevo.";
+    }
   }
 }
 
@@ -342,6 +583,11 @@ function getStopAudioSource(stop) {
 
 function loadStopAudio(index, autoPlay = false) {
   if (!state.activeRoute || !state.activeRoute.stops || !state.activeRoute.stops[index]) return;
+  if (!isRouteUnlocked(state.activeRoute.id)) {
+    openUnlockModal(state.activeRoute);
+    return;
+  }
+
   state.activeStopIndex = index;
   const stop = state.activeRoute.stops[index];
   const { src, notice } = getStopAudioSource(stop);
@@ -403,7 +649,7 @@ state.audio.addEventListener("ended", () => {
   updatePlayButton();
 });
 
-/* ---------- GPS en vivo ---------- */
+/* ---------- GPS bajo demanda ---------- */
 function startGpsTracking() {
   const statusEl = document.getElementById("gps-status-text");
   if (!("geolocation" in navigator)) {
@@ -417,8 +663,7 @@ function startGpsTracking() {
       const { latitude, longitude, accuracy } = pos.coords;
       if (statusEl) statusEl.textContent = `${t("gpsActive")} ±${Math.round(accuracy)} m`;
       if (!state.activeRoute || !state.activeRoute.stops || state.isPlaying) return;
-      const autoCheck = document.getElementById("auto-gps-toggle");
-      if (autoCheck && !autoCheck.checked) return;
+      if (!isRouteUnlocked(state.activeRoute.id)) return;
 
       const stops = state.activeRoute.stops;
       for (let i = 0; i < stops.length; i++) {
@@ -436,26 +681,111 @@ function startGpsTracking() {
   );
 }
 
+function stopGpsTracking() {
+  if (state.gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(state.gpsWatchId);
+    state.gpsWatchId = null;
+  }
+  const statusEl = document.getElementById("gps-status-text");
+  if (statusEl) statusEl.textContent = t("gpsStandby");
+}
+
+/* ---------- Calculadora del Nombre Calendárico ---------- */
+function calculateTonalpohualli(day, monthIdx, year, correlation) {
+  const target = Date.UTC(year, monthIdx, day);
+  // Correlación base 13 agosto 1521 = 1 Coatl (Alfonso Caso)
+  const baseDate = Date.UTC(1521, 7, 13);
+  const diffDays = Math.floor((target - baseDate) / 86400000);
+
+  const offsets = { caso: 0, nicholson: 0, rodriguez: 1 };
+  const offset = offsets[correlation] || 0;
+  const total = diffDays + offset;
+
+  const mod = (n, m) => ((n % m) + m) % m;
+  const numIdx = mod(0 + total, 13) + 1; // 1 = Ce
+  const signIdx = mod(4 + total, 20);    // 4 = Coatl
+  const nightIdx = mod(0 + total, 9);
+
+  // Trecena: retrocede (numIdx - 1) días para encontrar el signo regente
+  const trecenaSignIdx = mod(signIdx - (numIdx - 1), 20);
+
+  // Año solar aproximado (Xihuitl)
+  const yearOffset = mod(year - 1521, 52);
+  const yearNum = mod(2 + yearOffset, 13) + 1;
+  const yearBearer = YEAR_BEARERS[mod(yearOffset + 2, 4)];
+
+  // Veintena (Xiuhpohualli)
+  const startOfYear = Date.UTC(year, 0, 1);
+  const dayOfYear = Math.floor((target - startOfYear) / 86400000);
+  const vIdx = Math.min(18, Math.floor(mod(dayOfYear - 31, 365) / 20));
+  const vDay = mod(dayOfYear - 31, 20) + 1;
+
+  return {
+    numeral: TONAL_NUMERALS[numIdx],
+    numIdx,
+    sign: TONAL_SIGNS[signIdx],
+    trecenaSign: TONAL_SIGNS[trecenaSignIdx],
+    nightLord: NIGHT_LORDS[nightIdx],
+    yearLabel: `${TONAL_NUMERALS[yearNum]} ${yearBearer}`,
+    xiuhpohualli: `${vDay} ${VEINTENAS[vIdx]}`
+  };
+}
+
+function renderTonalResult(res, day, monthIdx, year, corrLabel) {
+  const card = document.getElementById("tonal-result");
+  if (!card) return;
+  const lang = state.lang || "es";
+
+  document.getElementById("tonal-corr-label").textContent = corrLabel.toUpperCase();
+  document.getElementById("tonal-name").textContent = `${res.numeral} ${res.sign.nahuatl}`;
+  document.getElementById("tonal-selected-date").textContent = `${day}/${monthIdx + 1}/${year}`;
+  document.getElementById("val-tonalli").textContent = `${res.numIdx} ${res.sign[lang] || res.sign.es}`;
+  document.getElementById("val-trecena").textContent = `1 ${res.trecenaSign.nahuatl} (${res.trecenaSign[lang] || res.trecenaSign.es})`;
+  document.getElementById("val-xihuitl").textContent = res.yearLabel;
+  document.getElementById("val-yoaltecuhtli").textContent = res.nightLord;
+  document.getElementById("val-xiuhpohualli").textContent = res.xiuhpohualli;
+  document.getElementById("tonal-meaning").textContent = lang === "en" ? res.sign.desc_en : res.sign.desc_es;
+  document.getElementById("tonal-night-desc").textContent = `Yoaltecuhtli: ${res.nightLord}`;
+
+  const imgEl = document.getElementById("tonal-img");
+  const fbEl = document.getElementById("tonal-svg-fallback");
+  if (imgEl && fbEl) {
+    imgEl.onload = () => {
+      imgEl.classList.remove("hidden");
+      fbEl.classList.add("hidden");
+    };
+    imgEl.onerror = () => {
+      imgEl.classList.add("hidden");
+      fbEl.classList.remove("hidden");
+      fbEl.textContent = res.sign.nahuatl;
+    };
+    imgEl.src = `img/glifos/${res.sign.file}`;
+    imgEl.alt = res.sign.nahuatl;
+  }
+
+  card.classList.remove("hidden");
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 /* ---------- Inicialización ---------- */
 document.addEventListener("DOMContentLoaded", () => {
-  // Botones de la pantalla inicial de idioma
+  // Pantalla inicial de idioma
   document.querySelectorAll("[data-select-lang]").forEach((btn) => {
     btn.addEventListener("click", () => enterApp(btn.dataset.selectLang));
   });
 
-  // Si ya eligió idioma antes, entra directo
   if (state.lang) {
     enterApp(state.lang);
   }
 
-  // Botón cambiar idioma en el encabezado
+  // Cambiar idioma en encabezado
   document.getElementById("toggle-lang-btn")?.addEventListener("click", () => {
     state.lang = state.lang === "es" ? "en" : "es";
     localStorage.setItem("hao_lang", state.lang);
     applyTranslations();
   });
 
-  // Menú lateral y navegación
+  // Navegación y menú
   document.getElementById("open-menu-btn")?.addEventListener("click", openMenu);
   document.getElementById("close-menu-btn")?.addEventListener("click", closeMenu);
   document.getElementById("menu-backdrop")?.addEventListener("click", closeMenu);
@@ -464,8 +794,53 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("menu-calendar")?.addEventListener("click", () => showView("view-calendar"));
   document.getElementById("back-to-catalog")?.addEventListener("click", () => showView("view-catalog"));
   document.getElementById("back-from-cal")?.addEventListener("click", () => showView("view-catalog"));
+  document.getElementById("tonal-view-tours-btn")?.addEventListener("click", () => showView("view-catalog"));
 
-  // Controles del reproductor flotante
+  // GPS bajo demanda (empieza apagado para NO pedir permiso al entrar)
+  const gpsToggle = document.getElementById("auto-gps-toggle");
+  if (gpsToggle) {
+    gpsToggle.checked = false;
+    gpsToggle.addEventListener("change", (e) => {
+      if (e.target.checked) {
+        if (state.activeRoute && !isRouteUnlocked(state.activeRoute.id)) {
+          e.target.checked = false;
+          openUnlockModal(state.activeRoute);
+          return;
+        }
+        startGpsTracking();
+      } else {
+        stopGpsTracking();
+      }
+    });
+  }
+
+  // Modal de desbloqueo y pestañas Código / Pago
+  document.getElementById("close-modal-btn")?.addEventListener("click", closeUnlockModal);
+  document.getElementById("redeem-code-btn")?.addEventListener("click", redeemAccessCode);
+
+  document.querySelectorAll(".modal-tabs .tab-btn").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".modal-tabs .tab-btn").forEach((tBtn) => tBtn.classList.remove("active"));
+      tab.classList.add("active");
+      const target = tab.dataset.tab;
+      document.getElementById("tab-code")?.classList.toggle("hidden", target !== "code");
+      document.getElementById("tab-pay")?.classList.toggle("hidden", target !== "pay");
+    });
+  });
+
+  // Simulador de pago (Mercado Pago / PayPal)
+  document.querySelectorAll("[data-sim-pay]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!state.activeRoute) return;
+      markRouteUnlocked(state.activeRoute.id);
+      renderTourDetail(state.activeRoute);
+      renderRoutes();
+      alert(t("simPayOk"));
+      closeUnlockModal();
+    });
+  });
+
+  // Reproductor de audio
   document.getElementById("dock-play-pause")?.addEventListener("click", () => {
     if (!state.audio.src) return;
     if (state.isPlaying) {
@@ -499,17 +874,39 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Formulario del Nombre Calendárico
+  document.getElementById("tonal-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const day = Number(document.getElementById("cal-day").value);
+    const monthIdx = Number(document.getElementById("cal-month").value);
+    const year = Number(document.getElementById("cal-year").value);
+    const corrSel = document.getElementById("cal-correlation");
+    const corrKey = corrSel.value;
+    const corrLabel = corrSel.options[corrSel.selectedIndex].text;
+
+    const result = calculateTonalpohualli(day, monthIdx, year, corrKey);
+    renderTonalResult(result, day, monthIdx, year, corrLabel);
+  });
+
   // Selector de temas en Nombre Calendárico
   document.querySelectorAll(".swatch-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const card = document.getElementById("tonal-result");
-      if (card) {
-        card.className = `tonal-result-card theme-${btn.dataset.theme}`;
-      }
+      if (card) card.className = `tonal-result-card theme-${btn.dataset.theme}`;
     });
   });
 
-  startGpsTracking();
+  // Botón compartir resultado calendárico
+  document.getElementById("share-card-btn")?.addEventListener("click", async () => {
+    const name = document.getElementById("tonal-name")?.textContent || "";
+    const text = `Mi nombre calendárico en Hosts around Oaxaca es: ${name}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "Hosts around Oaxaca", text }); } catch (_) {}
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      alert("¡Resultado copiado para compartir!");
+    }
+  });
 });
