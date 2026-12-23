@@ -401,7 +401,7 @@ function renderTourDetail(route) {
         ${route.duration ? `<div class="meta-box"><strong>⏱ Duración</strong>${route.duration}</div>` : ""}
         ${route.transport_es ? `<div class="meta-box"><strong>🚐 Transporte</strong>${lang === "en" ? (route.transport_en || route.transport_es) : route.transport_es}</div>` : ""}
         ${route.courtesy_es ? `<div class="meta-box"><strong>🎧 Cortesías</strong>${lang === "en" ? (route.courtesy_en || route.courtesy_es) : route.courtesy_es}</div>` : ""}
-        ${route.custom_es ? `<div class="meta-box"><strong>✨ Ritmo</strong>${lang === "en" ? (route.custom_en || route.custom_es) : route.custom_es}</div>` : ""}
+        ${route.custom_es ? `<div class="meta-box"><strong>✨ Personalizable</strong>${lang === "en" ? (route.custom_en || route.custom_es) : route.custom_es}</div>` : ""}
       </div>
     `;
   }
