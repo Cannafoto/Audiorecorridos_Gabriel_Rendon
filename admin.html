@@ -300,6 +300,7 @@
     <button type="button" class="drawer-link active" data-panel="panel-routes">🗺️ Rutas</button>
     <button type="button" class="drawer-link" data-panel="panel-stops">📍 Paradas (GPS)</button>
     <button type="button" class="drawer-link" data-panel="panel-codes">🎟️ Códigos de acceso</button>
+    <button type="button" class="drawer-link" data-panel="panel-reviews">⭐ Reseñas</button>
   </aside>
 
   <main class="container">
@@ -519,6 +520,41 @@
         <div id="codes-list" class="item-list"></div>
       </div>
     </section>
+
+    <!-- 4. RESEÑAS -->
+    <section id="panel-reviews" class="panel">
+      <div class="card">
+        <h2>Generador de enlace de reseña</h2>
+        <div class="grid-2">
+          <div>
+            <label for="rev-link-route">Recorrido</label>
+            <select id="rev-link-route"></select>
+          </div>
+          <div>
+            <label for="rev-link-lang">Idioma</label>
+            <select id="rev-link-lang">
+              <option value="es">Español (es)</option>
+              <option value="en">English (en)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" onclick="generateReviewLink()">Generar enlace</button>
+          <button type="button" class="btn btn-secondary" onclick="copyReviewLink()">Copiar enlace</button>
+        </div>
+        <div style="margin-top:10px;">
+          <input id="rev-link-output" readonly placeholder="Aquí aparecerá el enlace listo para WhatsApp..." />
+        </div>
+        <div id="rev-link-msg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Reseñas recibidas</h2>
+        <div id="reviews-admin-list" class="item-list">
+          <p style="opacity:0.7;">Cargando reseñas...</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -544,6 +580,9 @@
         document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.panel)?.classList.add("active");
+        if (btn.dataset.panel === "panel-reviews") {
+          loadReviewsAdmin();
+        }
         closeDrawer();
         if (btn.dataset.panel === "panel-stops") {
           setTimeout(initPickerMap, 120);
@@ -680,6 +719,8 @@
       const opts = routesCache.map((r) => `<option value="${r.id}">${r.title_es || r.id}</option>`).join("");
       document.getElementById("s-route-id").innerHTML = opts;
       document.getElementById("c-route-id").innerHTML = `<option value="ALL">Todas las rutas (ALL)</option>${opts}`;
+      const revSel = document.getElementById("rev-link-route");
+      if (revSel) revSel.innerHTML = opts;
     }
 
     async function toggleStatus(routeId, newStatus) {
@@ -930,6 +971,88 @@
       const data = await res.json();
       if (data && data.ok) await loadCodesList();
       else alert((data && data.message) || "No se pudo eliminar el código.");
+    }
+
+    /* ---------- Reseñas y generador de enlace ---------- */
+    function generateReviewLink() {
+      const rid = document.getElementById("rev-link-route").value;
+      const lang = document.getElementById("rev-link-lang").value;
+      if (!rid) return;
+      const base = window.location.origin + window.location.pathname.replace(/admin\.html$/i, "");
+      const url = `${base}?review=${encodeURIComponent(rid)}&lang=${encodeURIComponent(lang)}`;
+      document.getElementById("rev-link-output").value = url;
+      const msg = document.getElementById("rev-link-msg");
+      msg.className = "status-msg status-ok";
+      msg.textContent = "Enlace generado.";
+    }
+
+    async function copyReviewLink() {
+      const out = document.getElementById("rev-link-output");
+      if (!out.value) generateReviewLink();
+      try {
+        await navigator.clipboard.writeText(out.value);
+        const msg = document.getElementById("rev-link-msg");
+        msg.className = "status-msg status-ok";
+        msg.textContent = "Enlace copiado al portapapeles.";
+      } catch (_) {
+        out.select();
+        document.execCommand("copy");
+      }
+    }
+
+    async function loadReviewsAdmin() {
+      const list = document.getElementById("reviews-admin-list");
+      list.innerHTML = `<p style="opacity:0.7;">Cargando reseñas...</p>`;
+      const res = await fetch(`${API_URL}?action=getReviews&includePending=1`);
+      const data = await res.json();
+      const reviews = (data && data.ok && Array.isArray(data.reviews)) ? data.reviews : [];
+
+      if (!reviews.length) {
+        list.innerHTML = `<p>No hay reseñas recibidas todavía.</p>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      reviews.forEach((rv) => {
+        const isPub = rv.estado === "PUBLICADA";
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div style="flex:1;min-width:220px;">
+            <strong>${rv.nombre} — ${"★".repeat(rv.calificacion)}<span class="badge ${isPub ? "badge-pub" : "badge-draft"}">${rv.estado}</span></strong>
+            <div class="item-meta">Ruta: ${rv.route_id} • Idioma: ${rv.idioma.toUpperCase()} • Fecha: ${rv.fecha ? String(rv.fecha).slice(0, 10) : "—"}</div>
+            <p style="margin-top:4px;font-size:0.86rem;">${rv.comentario}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${isPub ? "btn-outline" : "btn-success"}" onclick="toggleReview('${rv.id}', '${isPub ? "OCULTA" : "PUBLICADA"}')">
+              ${isPub ? "Ocultar" : "Publicar"}
+            </button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeReview('${rv.id}')">Eliminar</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    async function toggleReview(id, newStatus) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "toggleReviewStatus", id: id, estado: newStatus })
+      });
+      const data = await res.json();
+      if (data && data.ok) await loadReviewsAdmin();
+      else alert((data && data.message) || "No se pudo actualizar la reseña.");
+    }
+
+    async function removeReview(id) {
+      if (!confirm("¿Seguro que deseas eliminar esta reseña?")) return;
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "deleteReview", id: id })
+      });
+      const data = await res.json();
+      if (data && data.ok) await loadReviewsAdmin();
+      else alert((data && data.message) || "No se pudo eliminar la reseña.");
     }
 
     loadCatalog();
