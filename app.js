@@ -76,6 +76,22 @@ const I18N = {
     themeAnil: "Azul añil",
     themePergamino: "Pergamino",
     shareBtn: "Compartir / Guardar imagen",
+    menuReviews: "Reseñas",
+    reviewsHeading: "Reseñas",
+    writeReviewBtn: "Escribir reseña",
+    leaveReviewBtn: "Dejar reseña",
+    reviewPromptText: "¡Llegaste al final de tu recorrido! ¿Nos regalas 15 segundos para contar cómo te fue?",
+    reviewsKicker: "EXPERIENCIAS REALES",
+    allReviewsTitle: "Reseñas de Viajeros",
+    filterByRoute: "Filtrar por recorrido",
+    allRoutesOpt: "Todos los recorridos",
+    reviewModalKicker: "TU OPINIÓN CUENTA",
+    ratingLabel: "Calificación",
+    reviewNameLabel: "Tu nombre (o inicial)",
+    reviewCommentLabel: "Cuéntanos tu experiencia",
+    sendReviewBtn: "Enviar reseña",
+    noReviewsYet: "Aún no hay reseñas en este idioma.",
+    reviewsCountWord: "reseñas",
     viewToursCta: "Ver recorridos"
   },
   en: {
@@ -142,6 +158,22 @@ const I18N = {
     themeAnil: "Indigo blue",
     themePergamino: "Parchment",
     shareBtn: "Share / Save image",
+    menuReviews: "Reviews",
+    reviewsHeading: "Reviews",
+    writeReviewBtn: "Write a review",
+    leaveReviewBtn: "Leave a review",
+    reviewPromptText: "You reached the end of your tour! Got 15 seconds to share how it went?",
+    reviewsKicker: "REAL EXPERIENCES",
+    allReviewsTitle: "Traveler Reviews",
+    filterByRoute: "Filter by tour",
+    allRoutesOpt: "All tours",
+    reviewModalKicker: "YOUR VOICE MATTERS",
+    ratingLabel: "Rating",
+    reviewNameLabel: "Your name (or initial)",
+    reviewCommentLabel: "Tell us about your experience",
+    sendReviewBtn: "Submit review",
+    noReviewsYet: "No reviews in this language yet.",
+    reviewsCountWord: "reviews",
     viewToursCta: "View tours"
   }
 };
@@ -215,7 +247,11 @@ const state = {
   map: null,
   mapLayer: null,
   currentTonal: null,
-  currentTheme: "cochinilla"
+  currentTheme: "cochinilla",
+  reviews: [],
+  statsByRoute: {},
+  reviewRating: 5,
+  pendingReviewRouteId: null
 };
 
 function t(key) {
@@ -256,7 +292,7 @@ function distanceMeters(lat1, lng1, lat2, lng2) {
 
 /* ---------- Vistas y Menú ---------- */
 function showView(viewId) {
-  ["view-catalog", "view-tour", "view-calendar"].forEach((id) => {
+  ["view-catalog", "view-tour", "view-calendar", "view-reviews"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("hidden", id !== viewId);
   });
@@ -321,6 +357,9 @@ function applyTranslations() {
   if (state.currentTonal) {
     renderTonalResult(state.currentTonal);
   }
+  if (!document.getElementById("view-reviews")?.classList.contains("hidden")) {
+    renderAllReviewsView();
+  }
 }
 
 /* ---------- Catálogo de Rutas (solo PUBLICADAS en producción) ---------- */
@@ -333,6 +372,8 @@ async function fetchRoutes() {
     const data = await res.json();
     state.routes = (data && data.ok && Array.isArray(data.routes)) ? data.routes : [];
     renderRoutes();
+    await fetchReviews();
+    handleReviewUrlParam();
   } catch (err) {
     console.error("Error cargando rutas:", err);
     if (grid) grid.innerHTML = `<p style="color:#A33638;">No se pudieron cargar los recorridos.</p>`;
@@ -373,6 +414,7 @@ function renderRoutes() {
           ${r.duration ? `<span class="pill">⏱ ${r.duration}</span>` : ""}
           <span class="pill">${stopsCount} ${t("stops")}</span>
           ${unlocked ? `<span class="pill unlocked">${t("unlockedBadge")}</span>` : ""}
+          ${(state.statsByRoute[r.id]?.total || 0) > 0 ? `<span class="route-rating-pill">★ ${state.statsByRoute[r.id].avg} (${state.statsByRoute[r.id].total})</span>` : ""}
         </div>
         <span style="font-size:0.72rem; letter-spacing:0.14em; font-weight:700; opacity:0.9;">HOSTS AROUND OAXACA</span>
       </div>
@@ -500,6 +542,8 @@ function renderTourDetail(route) {
       simButtons.appendChild(b);
     });
   }
+
+  renderTourReviews(route);
 }
 
 /* ---------- Modal de desbloqueo y Simulador de Pago ---------- */
@@ -673,6 +717,10 @@ state.audio.addEventListener("timeupdate", () => {
 state.audio.addEventListener("ended", () => {
   state.isPlaying = false;
   updatePlayButton();
+  const stops = state.activeRoute?.stops || [];
+  if (stops.length > 0 && state.activeStopIndex === stops.length - 1) {
+    document.getElementById("tour-review-prompt")?.classList.remove("hidden");
+  }
 });
 
 /* ---------- GPS bajo demanda ---------- */
@@ -735,21 +783,15 @@ function calculateTonalpohualli(day, monthIdx, year, correlation, corrLabel) {
 
   const mod = (n, m) => ((n % m) + m) % m;
 
-  // Numeral (1..13): 4 en 1993-06-07 -> índice base 3 (0-based)
   const numIdx = mod(3 + total, 13) + 1;
-  // Signo (0..19): Calli = 2 en 1993-06-07
   const signIdx = mod(2 + total, 20);
-  // Señor de la noche (0..8): Tlazolteotl = 6 en 1993-06-07
   const nightIdx = mod(6 + total, 9);
-  // Trecena: retrocede (numIdx - 1) días -> en 4 Calli da Xochitl (19)
   const trecenaSignIdx = mod(signIdx - (numIdx - 1), 20);
 
-  // Año solar (Xihuitl): 1993 = 7 Calli (portador índice 0 = Calli)
   const yearOffset = year - 1993;
   const yearNum = mod(6 + yearOffset, 13) + 1;
   const yearBearer = YEAR_BEARERS[mod(0 + yearOffset, 4)];
 
-  // Xiuhpohualli (365 días): 1993-06-07 = 20 Ochpaniztli (veintena 10, día 20 -> índice 219)
   const xiuDay = mod(219 + total, 365);
   const vIdx = Math.floor(xiuDay / 20);
   const vDay = (xiuDay % 20) + 1;
@@ -848,16 +890,13 @@ async function generateShareCardBlob() {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  // Fondo
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Marco editorial
   ctx.strokeStyle = pal.border;
   ctx.lineWidth = 3;
   ctx.strokeRect(48, 48, W - 96, H - 96);
 
-  // Encabezado
   ctx.textAlign = "center";
   ctx.fillStyle = pal.fg;
   ctx.font = "600 28px 'Plus Jakarta Sans', system-ui, sans-serif";
@@ -871,7 +910,6 @@ async function generateShareCardBlob() {
   ctx.font = "500 32px 'Plus Jakarta Sans', system-ui, sans-serif";
   ctx.fillText(formatLongDate(res.day, res.monthIdx, res.year, lang), W / 2, 282);
 
-  // Círculo central con glifo PNG
   const cx = W / 2;
   const cy = 435;
   const radius = 102;
@@ -905,7 +943,6 @@ async function generateShareCardBlob() {
     ctx.fillText(res.sign.nahuatl.toUpperCase(), cx, cy + 52);
   }
 
-  // Cuadrícula de los 5 ciclos
   const drawBox = (x, y, w, h, label, value) => {
     ctx.fillStyle = pal.cell;
     ctx.fillRect(x, y, w, h);
@@ -933,13 +970,11 @@ async function generateShareCardBlob() {
   drawBox(bxLeft + bw + gap, 738, bw, bh, "YOALTECUHTLI", res.nightLord);
   drawBox(bxLeft, 881, bw * 2 + gap, bh, "XIUHPOHUALLI", res.xiuhpohualli);
 
-  // Significado
   ctx.fillStyle = pal.fg;
   ctx.font = "400 30px 'Cormorant Garamond', Georgia, serif";
   const meaning = lang === "en" ? res.sign.desc_en : res.sign.desc_es;
   wrapCanvasText(ctx, meaning, W / 2, 1075, W - 210, 42);
 
-  // Pie: logo + Instagram
   const logoImg = await loadImageSafe("img/host-around-oaxaca-violeta.png");
   if (logoImg) {
     const lw = 210;
@@ -992,6 +1027,167 @@ async function shareOrDownloadTonalCard() {
   a.download = "nombre-calendarico-oaxaca.png";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- Reseñas ---------- */
+async function fetchReviews() {
+  try {
+    const res = await fetch(`${API_URL}?action=getReviews&includePending=0`);
+    const data = await res.json();
+    if (data && data.ok) {
+      state.reviews = Array.isArray(data.reviews) ? data.reviews : [];
+      state.statsByRoute = data.statsByRoute || {};
+      renderRoutes();
+      if (state.activeRoute) renderTourReviews(state.activeRoute);
+      populateReviewsFilter();
+    }
+  } catch (err) {
+    console.error("Error cargando reseñas:", err);
+  }
+}
+
+function formatStars(n) {
+  const full = Math.min(5, Math.max(1, Math.round(Number(n) || 5)));
+  return "★".repeat(full) + "☆".repeat(5 - full);
+}
+
+function renderTourReviews(route) {
+  const summaryEl = document.getElementById("tour-reviews-summary");
+  const listEl = document.getElementById("tour-reviews-list");
+  const openBtn = document.getElementById("open-review-btn");
+  if (!summaryEl || !listEl || !route) return;
+
+  const lang = state.lang || "es";
+  const st = state.statsByRoute[route.id] || { total: 0, avg: 0, es: 0, en: 0 };
+
+  if (st.total > 0) {
+    summaryEl.textContent = `★ ${st.avg} / 5 · ${st.total} ${t("reviewsCountWord")}`;
+  } else {
+    summaryEl.textContent = t("noReviewsYet");
+  }
+
+  if (openBtn) {
+    openBtn.classList.toggle("hidden", !isRouteUnlocked(route.id));
+  }
+
+  const filtered = state.reviews.filter(
+    (rv) => rv.route_id === route.id && (rv.idioma || "es") === lang
+  );
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<p style="font-size:0.86rem;color:var(--tinta-suave);">${t("noReviewsYet")}</p>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map((rv) => `
+    <article class="review-card">
+      <div class="review-card-top">
+        <span class="review-author">${rv.nombre}</span>
+        <span class="review-stars">${formatStars(rv.calificacion)}</span>
+      </div>
+      <div class="review-meta">${rv.fecha ? String(rv.fecha).slice(0, 10) : ""}</div>
+      <p class="review-text">${rv.comentario}</p>
+    </article>
+  `).join("");
+}
+
+function populateReviewsFilter() {
+  const sel = document.getElementById("reviews-filter-route");
+  if (!sel) return;
+  const lang = state.lang || "es";
+  const currentVal = sel.value || "ALL";
+  const opts = state.routes.map((r) => {
+    const title = lang === "en" ? (r.title_en || r.title_es) : (r.title_es || r.title_en);
+    return `<option value="${r.id}">${title}</option>`;
+  }).join("");
+  sel.innerHTML = `<option value="ALL">${t("allRoutesOpt")}</option>${opts}`;
+  sel.value = currentVal;
+}
+
+function renderAllReviewsView() {
+  const listEl = document.getElementById("all-reviews-list");
+  const summaryEl = document.getElementById("all-reviews-summary");
+  const filterRoute = document.getElementById("reviews-filter-route")?.value || "ALL";
+  if (!listEl || !summaryEl) return;
+
+  const lang = state.lang || "es";
+
+  const globalPool = filterRoute === "ALL"
+    ? state.reviews
+    : state.reviews.filter((rv) => rv.route_id === filterRoute);
+
+  if (globalPool.length > 0) {
+    const avg = (globalPool.reduce((acc, r) => acc + Number(r.calificacion || 5), 0) / globalPool.length).toFixed(1);
+    summaryEl.textContent = `★ ${avg} / 5 · ${globalPool.length} ${t("reviewsCountWord")}`;
+  } else {
+    summaryEl.textContent = t("noReviewsYet");
+  }
+
+  const visible = globalPool.filter((rv) => (rv.idioma || "es") === lang);
+  if (!visible.length) {
+    listEl.innerHTML = `<p style="color:var(--tinta-suave);">${t("noReviewsYet")}</p>`;
+    return;
+  }
+
+  listEl.innerHTML = visible.map((rv) => {
+    const route = state.routes.find((r) => String(r.id) === String(rv.route_id));
+    const rTitle = route ? (lang === "en" ? (route.title_en || route.title_es) : (route.title_es || route.title_en)) : rv.route_id;
+    return `
+      <article class="review-card">
+        <div class="review-card-top">
+          <span class="review-author">${rv.nombre}</span>
+          <span class="review-stars">${formatStars(rv.calificacion)}</span>
+        </div>
+        <div class="review-meta">${rTitle}${rv.fecha ? " · " + String(rv.fecha).slice(0, 10) : ""}</div>
+        <p class="review-text">${rv.comentario}</p>
+      </article>
+    `;
+  }).join("");
+}
+
+function openReviewModal(routeId) {
+  const route = state.routes.find((r) => String(r.id) === String(routeId)) || state.activeRoute;
+  if (!route) return;
+  state.pendingReviewRouteId = route.id;
+  state.reviewRating = 5;
+  const lang = state.lang || "es";
+  const titleEl = document.getElementById("review-modal-route-title");
+  if (titleEl) titleEl.textContent = lang === "en" ? (route.title_en || route.title_es) : (route.title_es || route.title_en);
+  const fb = document.getElementById("review-feedback");
+  if (fb) fb.textContent = "";
+  document.getElementById("review-form")?.reset();
+  updateStarPickerUI(5);
+  document.getElementById("review-modal")?.classList.remove("hidden");
+}
+
+function closeReviewModal() {
+  document.getElementById("review-modal")?.classList.add("hidden");
+}
+
+function updateStarPickerUI(val) {
+  document.querySelectorAll("#star-rating-picker .star-btn").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.star) <= val);
+  });
+}
+
+function handleReviewUrlParam() {
+  const params = new URLSearchParams(window.location.search);
+  const revRoute = params.get("review");
+  const langParam = params.get("lang");
+  if (langParam === "es" || langParam === "en") {
+    state.lang = langParam;
+    localStorage.setItem("hao_lang", langParam);
+    applyTranslations();
+  }
+  if (revRoute) {
+    const found = state.routes.find((r) => String(r.id) === String(revRoute));
+    if (found) {
+      state.activeRoute = found;
+      renderTourDetail(found);
+      showView("view-tour");
+      setTimeout(() => openReviewModal(found.id), 250);
+    }
+  }
 }
 
 /* ---------- Inicialización ---------- */
@@ -1119,4 +1315,73 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("share-card-btn")?.addEventListener("click", shareOrDownloadTonalCard);
+
+  document.getElementById("menu-reviews")?.addEventListener("click", () => {
+    populateReviewsFilter();
+    renderAllReviewsView();
+    showView("view-reviews");
+  });
+  document.getElementById("back-from-reviews")?.addEventListener("click", () => showView("view-catalog"));
+  document.getElementById("reviews-filter-route")?.addEventListener("change", renderAllReviewsView);
+
+  document.getElementById("open-review-btn")?.addEventListener("click", () => {
+    if (state.activeRoute) openReviewModal(state.activeRoute.id);
+  });
+  document.getElementById("prompt-write-review-btn")?.addEventListener("click", () => {
+    if (state.activeRoute) openReviewModal(state.activeRoute.id);
+  });
+  document.getElementById("close-review-modal-btn")?.addEventListener("click", closeReviewModal);
+
+  document.querySelectorAll("#star-rating-picker .star-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.reviewRating = Number(btn.dataset.star);
+      updateStarPickerUI(state.reviewRating);
+    });
+  });
+
+  document.getElementById("review-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById("review-feedback");
+    const routeId = state.pendingReviewRouteId || state.activeRoute?.id;
+    const nombre = document.getElementById("review-name-input").value.trim();
+    const comentario = document.getElementById("review-comment-input").value.trim();
+    if (!routeId || !nombre || !comentario) return;
+
+    if (fb) {
+      fb.style.color = "var(--tinta-suave)";
+      fb.textContent = "...";
+    }
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "saveReview",
+          route_id: routeId,
+          nombre: nombre,
+          calificacion: state.reviewRating,
+          comentario: comentario,
+          idioma: state.lang || "es"
+        })
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        if (fb) {
+          fb.style.color = "var(--verde-wa)";
+          fb.textContent = data.message;
+        }
+        document.getElementById("tour-review-prompt")?.classList.add("hidden");
+        setTimeout(closeReviewModal, 1400);
+      } else {
+        if (fb) {
+          fb.style.color = "var(--rojo-mural)";
+          fb.textContent = (data && data.message) || "Error";
+        }
+      }
+    } catch (err) {
+      if (fb) {
+        fb.style.color = "var(--rojo-mural)";
+        fb.textContent = "Error de conexión.";
+      }
+    }
+  });
 });
