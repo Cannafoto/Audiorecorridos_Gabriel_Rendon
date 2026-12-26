@@ -52,12 +52,13 @@
         <button id="close-menu-btn" class="icon-btn" aria-label="Cerrar">✕</button>
       </div>
       <nav class="drawer-links">
-  <button id="menu-tours" class="drawer-link">🗺️ <span data-i18n="menuTours">Recorridos</span></button>
-  <button id="menu-calendar" class="drawer-link">📅 <span data-i18n="menuCalendar">Nombre Calendárico</span></button>
-  <a id="menu-spotify-podcast" class="drawer-link" target="_blank" rel="noopener noreferrer">🎙️ <span data-i18n="menuPodcast">Podcast en Spotify</span></a>
-  <a id="menu-spotify-playlist" class="drawer-link" target="_blank" rel="noopener noreferrer">🎵 <span data-i18n="menuPlaylist">Playlist</span></a>
- <a id="menu-whatsapp-cta" class="drawer-link drawer-cta" target="_blank" rel="noopener noreferrer">  <span data-i18n="menuContact">Contáctanos</span></a>
-</nav>
+        <button id="menu-tours" class="drawer-link">🗺️ <span data-i18n="menuTours">Recorridos</span></button>
+        <button id="menu-calendar" class="drawer-link">📅 <span data-i18n="menuCalendar">Nombre Calendárico</span></button>
+        <button id="menu-reviews" class="drawer-link">⭐ <span data-i18n="menuReviews">Reseñas</span></button>
+        <a id="menu-spotify-podcast" class="drawer-link" target="_blank" rel="noopener noreferrer">🎙️ <span data-i18n="menuPodcast">Podcast en Spotify</span></a>
+        <a id="menu-spotify-playlist" class="drawer-link" target="_blank" rel="noopener noreferrer">🎵 <span data-i18n="menuPlaylist">Playlist</span></a>
+        <a id="menu-whatsapp-cta" class="drawer-link drawer-cta" target="_blank" rel="noopener noreferrer"><span data-i18n="menuContact">Contáctanos</span></a>
+      </nav>
     </aside>
 
     <!-- Vista: Catálogo de recorridos -->
@@ -105,6 +106,21 @@
       <section class="card-section">
         <h3 data-i18n="stopsHeading">Paradas del Recorrido</h3>
         <div id="stops-list" class="stops-list"></div>
+      </section>
+
+      <section id="tour-reviews-section" class="card-section">
+        <div class="reviews-head">
+          <div>
+            <h3 data-i18n="reviewsHeading">Reseñas</h3>
+            <p id="tour-reviews-summary" class="reviews-summary"></p>
+          </div>
+          <button id="open-review-btn" class="btn-secondary hidden" data-i18n="writeReviewBtn">Escribir reseña</button>
+        </div>
+        <div id="tour-review-prompt" class="review-prompt hidden">
+          <p data-i18n="reviewPromptText">¡Llegaste al final de tu recorrido! ¿Nos regalas 15 segundos para contar cómo te fue?</p>
+          <button id="prompt-write-review-btn" class="btn-primary btn-sm" data-i18n="leaveReviewBtn">Dejar reseña</button>
+        </div>
+        <div id="tour-reviews-list" class="reviews-list"></div>
       </section>
     </main>
 
@@ -235,6 +251,28 @@
       </section>
     </main>
 
+    <!-- Vista: Reseñas generales -->
+    <main id="view-reviews" class="view-container hidden">
+      <button id="back-from-reviews" class="floating-back">
+        ← <span data-i18n="backFloating">Recorridos</span>
+      </button>
+
+      <section class="card-section">
+        <span class="hero-kicker" data-i18n="reviewsKicker">EXPERIENCIAS REALES</span>
+        <h2 data-i18n="allReviewsTitle">Reseñas de Viajeros</h2>
+        <p id="all-reviews-summary" class="reviews-summary" style="margin-top:4px;"></p>
+
+        <div class="field-group" style="margin-top:14px; max-width:320px;">
+          <label for="reviews-filter-route" data-i18n="filterByRoute">Filtrar por recorrido</label>
+          <select id="reviews-filter-route">
+            <option value="ALL">Todos los recorridos</option>
+          </select>
+        </div>
+      </section>
+
+      <div id="all-reviews-list" class="reviews-list"></div>
+    </main>
+
     <!-- Reproductor flotante inferior -->
     <div id="audio-dock" class="audio-dock hidden">
       <div class="dock-top">
@@ -293,6 +331,41 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Modal para escribir reseña -->
+    <div id="review-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <button id="close-review-modal-btn" class="modal-close" aria-label="Cerrar">✕</button>
+        <span class="hero-kicker" data-i18n="reviewModalKicker">TU OPINIÓN CUENTA</span>
+        <h3 id="review-modal-route-title"></h3>
+
+        <form id="review-form" class="tonal-form" style="margin-top:12px;">
+          <div class="field-group">
+            <label data-i18n="ratingLabel">Calificación</label>
+            <div id="star-rating-picker" class="star-picker">
+              <button type="button" class="star-btn active" data-star="1">★</button>
+              <button type="button" class="star-btn active" data-star="2">★</button>
+              <button type="button" class="star-btn active" data-star="3">★</button>
+              <button type="button" class="star-btn active" data-star="4">★</button>
+              <button type="button" class="star-btn active" data-star="5">★</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="review-name-input" data-i18n="reviewNameLabel">Tu nombre (o inicial)</label>
+            <input type="text" id="review-name-input" placeholder="Ej. María G., CDMX" required />
+          </div>
+
+          <div class="field-group">
+            <label for="review-comment-input" data-i18n="reviewCommentLabel">Cuéntanos tu experiencia</label>
+            <textarea id="review-comment-input" rows="3" style="padding:10px 12px;border:1px solid var(--borde);border-radius:10px;font-family:inherit;font-size:0.9rem;" required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary btn-full" data-i18n="sendReviewBtn">Enviar reseña</button>
+          <p id="review-feedback" class="code-feedback"></p>
+        </form>
       </div>
     </div>
   </div>
