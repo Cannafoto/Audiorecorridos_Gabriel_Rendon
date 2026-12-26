@@ -1155,3 +1155,23 @@ body.dock-open {
   font-size: 0.76rem;
   font-weight: 700;
 }
+
+/* 1. Encierra el mapa de Leaflet en una capa baja */
+.tour-map {
+  position: relative;
+  z-index: 1;
+}
+
+/* 2. Asegura que el fondo oscuro y el menú deslizable queden hasta arriba */
+.menu-backdrop {
+  z-index: 2000;
+}
+
+.nav-drawer {
+  z-index: 2100;
+}
+
+/* (Opcional pero recomendado) Haz lo mismo con los modales */
+.modal-backdrop {
+  z-index: 2500;
+}
