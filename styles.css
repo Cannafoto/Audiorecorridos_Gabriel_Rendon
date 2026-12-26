@@ -17,7 +17,7 @@
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
-* {
+*{
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -1047,11 +1047,11 @@ body.dock-open {
 .pay-btn.mp { background: #009EE3; }
 .pay-btn.pp { background: #003087; }
 
-body.theme-azul .glyph-img,
-body.theme-grana .glyph-img {
-  filter: brightness(0) invert(1);
 .tonal-result-card.theme-cochinilla #tonal-img,
 .tonal-result-card.theme-anil #tonal-img {
-  filter: brightness(0) invert(1);
+  filter: brightness(0) invert(1) !important;
 }
+
+.tonal-result-card.theme-pergamino #tonal-img {
+  filter: none !important;
 }
