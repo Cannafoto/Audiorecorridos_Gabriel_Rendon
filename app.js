@@ -726,25 +726,33 @@ function formatLongDate(day, monthIdx, year, lang) {
 
 function calculateTonalpohualli(day, monthIdx, year, correlation, corrLabel) {
   const target = Date.UTC(year, monthIdx, day);
-  const baseDate = Date.UTC(1521, 7, 13); // 1 Coatl (Alfonso Caso)
+  // Ancla exacta Alfonso Caso: 7 de junio de 1993 = 4 Calli (índice 2), Trecena 1 Xochitl,
+  // Yoaltecuhtli Tlazolteotl (índice 6), Xiuhpohualli 20 Ochpaniztli (veintena 10, día 20)
+  const baseDate = Date.UTC(1993, 5, 7);
   const diffDays = Math.floor((target - baseDate) / 86400000);
   const offsets = { caso: 0, nicholson: 0, rodriguez: 1 };
   const total = diffDays + (offsets[correlation] || 0);
 
   const mod = (n, m) => ((n % m) + m) % m;
-  const numIdx = mod(0 + total, 13) + 1;
-  const signIdx = mod(4 + total, 20);
-  const nightIdx = mod(0 + total, 9);
+
+  // Numeral (1..13): 4 en 1993-06-07 -> índice base 3 (0-based)
+  const numIdx = mod(3 + total, 13) + 1;
+  // Signo (0..19): Calli = 2 en 1993-06-07
+  const signIdx = mod(2 + total, 20);
+  // Señor de la noche (0..8): Tlazolteotl = 6 en 1993-06-07
+  const nightIdx = mod(6 + total, 9);
+  // Trecena: retrocede (numIdx - 1) días -> en 4 Calli da Xochitl (19)
   const trecenaSignIdx = mod(signIdx - (numIdx - 1), 20);
 
-  const yearOffset = mod(year - 1521, 52);
-  const yearNum = mod(2 + yearOffset, 13) + 1;
-  const yearBearer = YEAR_BEARERS[mod(yearOffset + 2, 4)];
+  // Año solar (Xihuitl): 1993 = 7 Calli (portador índice 0 = Calli)
+  const yearOffset = year - 1993;
+  const yearNum = mod(6 + yearOffset, 13) + 1;
+  const yearBearer = YEAR_BEARERS[mod(0 + yearOffset, 4)];
 
-  const startOfYear = Date.UTC(year, 0, 1);
-  const dayOfYear = Math.floor((target - startOfYear) / 86400000);
-  const vIdx = Math.min(18, Math.floor(mod(dayOfYear - 31, 365) / 20));
-  const vDay = mod(dayOfYear - 31, 20) + 1;
+  // Xiuhpohualli (365 días): 1993-06-07 = 20 Ochpaniztli (veintena 10, día 20 -> índice 219)
+  const xiuDay = mod(219 + total, 365);
+  const vIdx = Math.floor(xiuDay / 20);
+  const vDay = (xiuDay % 20) + 1;
 
   return {
     day, monthIdx, year, corrLabel,
