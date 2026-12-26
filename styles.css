@@ -1055,3 +1055,103 @@ body.dock-open {
 .tonal-result-card.theme-pergamino #tonal-img {
   filter: none !important;
 }
+
+/* ---------- Reseñas ---------- */
+.reviews-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.reviews-summary {
+  font-size: 0.86rem;
+  color: var(--tinta-suave);
+  font-weight: 600;
+}
+
+.review-prompt {
+  background: #F9EFF2;
+  border: 1px solid var(--cochinilla);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+
+.reviews-list {
+  display: grid;
+  gap: 10px;
+}
+
+.review-card {
+  background: var(--pergamino);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.review-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.review-stars {
+  color: #C58B1B;
+  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+}
+
+.review-author {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.review-meta {
+  font-size: 0.74rem;
+  color: var(--tinta-suave);
+  margin-bottom: 6px;
+}
+
+.review-text {
+  font-size: 0.88rem;
+  color: var(--tinta);
+  line-height: 1.5;
+}
+
+.star-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.star-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: #D5C8B8;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.star-btn.active {
+  color: #C58B1B;
+}
+
+.route-rating-pill {
+  background: rgba(255, 255, 255, 0.22);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
